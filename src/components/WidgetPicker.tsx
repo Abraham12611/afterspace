@@ -31,8 +31,9 @@ const WIDGET_DETAILS: Partial<Record<WidgetType, { description: string; category
   wheel: { description: "Leave the choice to chance", category: "Play" },
   spiritBoard: { description: "Decide together, hands on one planchette", category: "Plan" },
   cozyColor: { description: "Color a picture together", category: "Play" },
+  y2kPlayer: { description: "The space's song, one tap to play", category: "Together" },
 };
-const CATEGORIES = ["All", "Share", "Plan", "Play"];
+const CATEGORIES = ["All", "Share", "Plan", "Play", "Together"];
 
 function WidgetPreview({ item }: { item: WidgetTemplate }) {
   const previewClassName = `widget-picker-preview widget-picker-preview-${item.type}`;
@@ -150,6 +151,8 @@ function WidgetPreview({ item }: { item: WidgetTemplate }) {
       );
     case "wheel":
       return <span className={`${previewClassName} preview-mini-wheel`} aria-hidden="true"><i /><i /><i /><i /><b>↗</b></span>;
+    case "y2kPlayer":
+      return <span className={`${previewClassName} preview-y2k`} aria-hidden="true"><i /><i /><i /><i /><b>♪</b></span>;
     case "spiritBoard":
       return <span className={`${previewClassName} preview-mini-spirit`} aria-hidden="true"><i /><i /><i /><b /></span>;
     case "cozyColor":
@@ -173,6 +176,7 @@ const CATEGORY_TITLES: Record<string, string> = {
   Share: "a little of you",
   Plan: "make a plan",
   Play: "just for fun",
+  Together: "better together",
 };
 
 function CatalogPreview({ item }: { item: WidgetTemplate }) {
@@ -208,7 +212,10 @@ export function WidgetPicker({
   onAddSticker,
   onAddWidget,
   onClose,
+  hideTypes = [],
 }: {
+  /** card types already on the board that allow only one (the profile song player) */
+  hideTypes?: WidgetType[];
   open: boolean;
   onAddSticker?: (stickerId: string, origin?: { x: number; y: number }) => void;
   onAddWidget?: (type: WidgetType, origin?: { x: number; y: number }) => void;
@@ -240,7 +247,7 @@ export function WidgetPicker({
 
   const frameItem = WIDGET_CATALOG.find((item) => item.type === "frame");
   const addableWidgets = WIDGET_CATALOG.filter(
-    (item) => item.type !== "chat" && item.type !== "frame" && !item.pickerHidden,
+    (item) => item.type !== "chat" && item.type !== "frame" && !item.pickerHidden && !hideTypes.includes(item.type),
   );
   const visibleWidgets = showAll
     ? addableWidgets.filter((item) => {

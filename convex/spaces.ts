@@ -8,6 +8,8 @@ import type { DataModel, Id } from "./_generated/dataModel";
 import schema from "./schema";
 import { pollTallies } from "./votes";
 import { messagesCounter, spacesCounter, widgetsCounter } from "./stats";
+import { requireSeat, canRead } from "./seat";
+import { BUNDLED_TRACKS, cleanTitle, isSongUrl, titleFor } from "../src/lib/song";
 
 const RETIRED_SPACE_SLUGS = ["buildclub", "trip"] as const;
 
@@ -230,6 +232,47 @@ export const renameSpace = mutation({
   },
 });
 
+/** F3: the space's profile song, for the header button and the y2k player card. */
+export const song = query({
+  args: { spaceId: v.id("spaces") },
+  returns: v.union(v.object({ url: v.string(), title: v.string() }), v.null()),
+  handler: async (ctx, { spaceId }) => {
+    if (!(await canRead(ctx, spaceId))) return null;
+    const space = await ctx.db.get(spaceId);
+    if (!space?.songUrl) return null;
+    return { url: space.songUrl, title: titleFor(space.songUrl, space.songTitle) };
+  },
+});
+
+/** F3: any member picks the space's profile song (a bundled /music/ track or an https audio link); everyone sees it live. An empty url clears it. */
+export const setSong = mutation({
+  args: { spaceId: v.id("spaces"), url: v.string(), title: v.optional(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, { spaceId, url, title }) => {
+    await requireSeat(ctx, spaceId);
+    const trimmed = url.trim();
+    if (trimmed === "") {
+      await ctx.db.patch(spaceId, { songUrl: undefined, songTitle: undefined });
+      return null;
+    }
+    if (!isSongUrl(trimmed)) throw new Error("that is not a song link: use a bundled track or an https audio file");
+    await ctx.db.patch(spaceId, { songUrl: trimmed, songTitle: cleanTitle(title ?? "") || undefined });
+    return null;
+  },
+});
+
+/** Demo: give a space its first bundled song. `npx convex run spaces:seedSong '{"slug":"coven"}'` */
+export const seedSong = internalMutation({
+  args: { slug: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { slug }) => {
+    const space = await ctx.db.query("spaces").withIndex("by_slug", (q) => q.eq("slug", slug)).first();
+    if (!space) return false;
+    const track = BUNDLED_TRACKS[0];
+    await ctx.db.patch(space._id, { songUrl: track.url, songTitle: track.title });
+    return true;
+  },
+});
 /** Delete your own space, and everything in it. */
 export const deleteSpace = mutation({
   args: { spaceId: v.id("spaces") },

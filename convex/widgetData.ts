@@ -339,6 +339,9 @@ const spiritBoardData = v.object({
   locked: v.optional(v.object({ index: v.number(), answer: v.string(), at: v.number(), hands: v.array(v.string()) })),
 });
 
+// The y2k player (F3) is only a window onto the space's profile song (spaces.songUrl); the card holds no song.
+const y2kPlayerData = v.object({ title: v.optional(v.string()) });
+
 // Last resort. Nothing we ship lands here: all 32 types in src/data/types.ts
 // have an arm above, and every producer payload (seed, picker defaults, editor
 // panel) was replayed against the typed arms alone and
@@ -380,6 +383,7 @@ export const widgetDataValidator = v.union(
   checkInData,
   standingsData,
   spiritBoardData,
+  y2kPlayerData,
   fallbackData,
 );
 

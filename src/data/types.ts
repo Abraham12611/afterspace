@@ -24,6 +24,7 @@ export type WidgetType =
   | "sports"
   | "wheel"
   | "spiritBoard"
+  | "y2kPlayer"
   | "dualClock"
   | "cozyColor"
   | "letter"

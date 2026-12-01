@@ -30,6 +30,7 @@ import { widgetSupportsThread } from "../lib/widgetThreads";
 import { CheckInWidget, StandingsWidget, WaitingOn } from "../widgets/challenge";
 import { CallIt, EmptySlot } from "../widgets/flowMarks";
 import { SpiritBoardWidget } from "../widgets/spiritBoard";
+import { Y2kPlayerWidget } from "../widgets/y2kPlayer";
 import {
   ChatWidget,
   CountdownWidget,
@@ -768,6 +769,9 @@ function WidgetCardComponent({
       break;
     case "spiritBoard":
       content = <SpiritBoardWidget widget={widget} style={inner} spaceId={spaceId} identity={paintIdentity} onCursor={onPaintCursor} />;
+      break;
+    case "y2kPlayer":
+      content = <Y2kPlayerWidget widget={widget} style={inner} spaceId={spaceId} />;
       break;
     case "game":
       content = <GameCard />;

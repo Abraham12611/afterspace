@@ -1,4 +1,8 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { BUNDLED_TRACKS, isSongUrl } from "../lib/song";
 import {
   SPACE_ACCENTS,
   SPACE_THEME_PRESETS,
@@ -11,7 +15,10 @@ export function SpaceEditorPanel({
   onChange,
   onClose,
   onSave,
+  liveSpaceId,
 }: {
+  /** a real space: shows the profile song picker (saved at once, for everyone) */
+  liveSpaceId?: string;
   value: SpaceCustomization | null;
   onChange: (value: SpaceCustomization) => void;
   onClose: () => void;
@@ -85,7 +92,7 @@ export function SpaceEditorPanel({
               </label>
             </div>
             <label className="widget-editor-field">
-              <span>Short description</span>
+              <span>Mood (one line under the name)</span>
               <input
                 type="text"
                 value={value.tagline}
@@ -155,6 +162,8 @@ export function SpaceEditorPanel({
             </label>
           </section>
 
+          {liveSpaceId && <SongSection spaceId={liveSpaceId as Id<"spaces">} />}
+
           <section className="space-editor-section">
             <h3>Room accent</h3>
             <div className="space-accent-picker">
@@ -186,5 +195,41 @@ export function SpaceEditorPanel({
         </footer>
       </form>
     </aside>
+  );
+}
+
+/** F3: pick the space's profile song. Saves at once and shows up on every member's screen. */
+function SongSection({ spaceId }: { spaceId: Id<"spaces"> }) {
+  const song = useQuery(api.spaces.song, { spaceId });
+  const setSong = useMutation(api.spaces.setSong);
+  const [link, setLink] = useState("");
+  const [error, setError] = useState("");
+  const save = (url: string, title?: string) => {
+    setError("");
+    void setSong({ spaceId, url, title }).catch(() => setError("that link did not work. use an https link to an audio file."));
+  };
+  return (
+    <section className="space-editor-section">
+      <h3>Profile song</h3>
+      <div className="space-wallpaper-grid">
+        {BUNDLED_TRACKS.map((track) => (
+          <button key={track.url} type="button" className={song?.url === track.url ? "is-selected" : ""} aria-pressed={song?.url === track.url} onClick={() => save(track.url, track.title)}>
+            <strong>♪ {track.title}</strong>
+          </button>
+        ))}
+      </div>
+      <label className="widget-editor-field">
+        <span>Or a link to an audio file</span>
+        <input type="url" inputMode="url" placeholder="https://" value={link} onChange={(event) => setLink(event.target.value)} />
+      </label>
+      <div className="space-kind-picker">
+        <div>
+          <button type="button" disabled={!isSongUrl(link.trim())} onClick={() => { save(link.trim()); setLink(""); }}>use this link</button>
+          {song && <button type="button" onClick={() => save("")}>no song</button>}
+        </div>
+      </div>
+      {error && <p className="space-editor-help" role="alert">{error}</p>}
+      <p className="space-editor-help">Nothing plays on its own. Everyone presses play for themselves.</p>
+    </section>
   );
 }

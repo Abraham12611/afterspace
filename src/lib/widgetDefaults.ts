@@ -28,6 +28,7 @@ export const WIDGET_SIZES: Partial<Record<WidgetType, { w: number; h: number }>>
   weather: { w: 230, h: 110 },
   wheel: { w: 280, h: 330 },
   spiritBoard: { w: 340, h: 400 },
+  y2kPlayer: { w: 300, h: 250 },
   dualClock: { w: 340, h: 150 },
   cozyColor: { w: 560, h: 500 },
   checkIn: { w: 600, h: 420 },
@@ -151,6 +152,8 @@ export function freshWidgetData(type: WidgetType, source: Widget["data"]): Widge
           { id: "c", label: "stay home" },
         ],
       };
+    case "y2kPlayer":
+      return { title: "profile song" };
     case "dualClock":
       return {
         title: "two places",
