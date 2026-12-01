@@ -29,6 +29,7 @@ import { myPartFor } from "../lib/challenge";
 import { Canvas, SpaceHeader } from "../components/Canvas";
 import { BuddyList } from "../components/BuddyList";
 import { FamiliarPet } from "../components/FamiliarPet";
+import { SeanceSheet, SEANCE_EVENT } from "../components/SeanceSheet";
 import { useSpaceProfile } from "../live/useSpaceProfile";
 import { ClaimCard, type RoomContext } from "../components/ClaimCard";
 import { SettingsSheet } from "../components/SettingsSheet";
@@ -2353,6 +2354,7 @@ export function LiveSpacePage({
       )}
       {roomEntered && mode === "live" && space?._id && <BuddyList spaceId={space._id} selfUserId={identity.userId} />}
       {roomEntered && mode === "live" && space?._id && <FamiliarPet spaceId={space._id} slug={space.slug ?? slug} />}
+      {roomEntered && mode === "live" && space?._id && (<SeanceSheet spaceId={space._id} onJump={(widgetId) => { setRecapCites([widgetId]); window.requestAnimationFrame(() => panToWidget(widgetId)); window.setTimeout(() => setRecapCites([]), 3200); }} />)}
       <SpaceHeader
         key={boardKey}
         spaceId={slug}
@@ -2370,6 +2372,7 @@ export function LiveSpacePage({
         profileTop8={profile.top8}
         visitorCount={profile.visitors}
         visitorsDetail={profile.visitorsDetail}
+        liveSpace={mode === "live" && space ? { spaceId: space._id, slug: space.slug ?? slug } : undefined}
         onGuestbook={mode === "live" && space ? () => { playSound("tap"); setGuestbookOpen(true); setChatOpen(true); } : undefined}
         addOpen={pickerOpen}
         onAddClick={() => {
@@ -2651,6 +2654,7 @@ export function LiveSpacePage({
         onAddSticker={addSticker}
         onAddWidget={addWidget}
         onClose={() => setPickerOpen(false)}
+        hideTypes={adaptedWidgets.some((widget) => widget.type === "y2kPlayer") ? ["y2kPlayer"] : []}
       />
       {madeRoom && roomEntered && !gateOpen && cardCount === 0 && status !== "loading" && !nudgeTake && (
         <NewRoomStart roomName={space?.name ?? ""} onAsk={askStarter} />
@@ -2710,6 +2714,7 @@ export function LiveSpacePage({
         onChange={setSpaceDraft}
         onClose={() => setSpaceDraft(null)}
         onSave={saveSpace}
+        liveSpaceId={mode === "live" && space ? space._id : undefined}
       />
       {handlers.deleted && (
         <div className="widget-undo-toast" role="status">
@@ -2827,6 +2832,7 @@ export function LiveSpacePage({
         soundEnabled={soundEnabled}
         radioRoom={radioRoomOf(adaptedWidgets)}
         onRadioTune={handlers.onPlaylistTune}
+        onSeance={mode === "live" && space ? () => window.dispatchEvent(new Event(SEANCE_EVENT)) : undefined}
         onRecapToggle={() => {
           playSound("tap");
           if (recapOpen) closeRecap();

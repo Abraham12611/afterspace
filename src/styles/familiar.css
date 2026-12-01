@@ -184,3 +184,19 @@
     transition: none;
   }
 }
+
+/* header pet: the compact face replaces the static wisp; its own bob replaces the header's */
+.profile-pet.profile-pet-live {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  filter: none;
+  animation: none;
+}
+
+/* on a phone the header already carries the pet, so the floating one steps aside */
+@media (max-width: 640px) {
+  .familiar:not(.is-compact) {
+    display: none;
+  }
+}

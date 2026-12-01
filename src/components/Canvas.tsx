@@ -633,7 +633,10 @@ export function SpaceHeader({
   profileTop8,
   visitorsDetail,
   onGuestbook,
+  liveSpace,
 }: {
+  /** a real space: the header shows its live pet and profile song */
+  liveSpace?: { spaceId: string; slug: string };
   spaceId: string;
   /** The chip that turns the board over to "what this space knows" (RoomKnows.tsx). */
   knowsDoor?: ReactNode;
@@ -858,6 +861,7 @@ export function SpaceHeader({
         visitors={visitors}
         visitorsDetail={visitorsDetail}
         onGuestbook={onGuestbook}
+        live={liveSpace}
         handles={
           <>
             <button

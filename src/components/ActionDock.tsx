@@ -296,6 +296,7 @@ export function ActionDock({
   onRecapJumpWidget,
   radioRoom,
   onRadioTune,
+  onSeance,
   voice,
 }: {
   recapOpen: boolean;
@@ -327,6 +328,8 @@ export function ActionDock({
   onRadioTune?: (widgetId: string, tune: { stationId: string; playing: boolean }) => void;
   /** The room listening along to a voice ask; the orb works until its ask settles. */
   voice?: VoiceHooks;
+  /** F8: open the seance sheet (live spaces only) */
+  onSeance?: () => void;
 }) {
   const [revealed, setRevealed] = useState(0);
   const [draft, setDraft] = useState("");
@@ -717,6 +720,7 @@ export function ActionDock({
         <span aria-hidden="true">✦</span>
         <b className="action-dock-label">catch me up</b>
       </button>
+      {onSeance && (<button type="button" className="action-dock-ai" data-testid="dock-seance" onClick={onSeance} title="Summon what you missed"><span aria-hidden="true">🕯</span><b className="action-dock-label">summon</b></button>)}
       <button
         type="button"
         className={`action-dock-chat ${chatOpen ? "is-active" : ""}`}

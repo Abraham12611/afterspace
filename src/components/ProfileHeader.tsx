@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { useProfileSong } from "../live/profileSong";
+import { FamiliarPet } from "./FamiliarPet";
 import { MemberFace } from "./MemberFace";
+import "../styles/y2k-player.css";
 
 /**
  * The profile header band at the top of a space (P2.4, docs/plan/02-design/layout-changes.md):
@@ -28,9 +34,12 @@ export function ProfileHeader({
   visitors,
   visitorsDetail,
   onGuestbook,
+  live,
   handles,
   side,
 }: {
+  /** a real space: the header shows its live pet and profile song (without it, the static mock) */
+  live?: { spaceId: string; slug: string };
   headerRef?: Ref<HTMLDivElement>;
   entering?: boolean;
   name: string;
@@ -76,7 +85,13 @@ export function ProfileHeader({
       </a>
 
       <div className="space-title-block profile-id">
-        <img className="profile-pet" src="/mascots/wisp-thriving.png" alt="" width={56} height={56} />
+        {live ? (
+          <span className="profile-pet profile-pet-live">
+            <FamiliarPet spaceId={live.spaceId as Id<"spaces">} slug={live.slug} compact />
+          </span>
+        ) : (
+          <img className="profile-pet" src="/mascots/wisp-thriving.png" alt="" width={56} height={56} />
+        )}
         <div className="profile-id-text">
           {kind && (
             <div className="space-meta">
@@ -162,14 +177,37 @@ export function ProfileHeader({
                 <span aria-hidden="true">✎</span> sign the guestbook
               </button>
             )}
-            <button type="button" className="profile-song" aria-disabled="true" title="profile songs arrive soon">
-              <span aria-hidden="true">♪</span> no song yet
-            </button>
+            {live ? (<ProfileSongButton spaceId={live.spaceId as Id<"spaces">} />) : (<button type="button" className="profile-song" aria-disabled="true" title="profile songs arrive soon"><span aria-hidden="true">♪</span> no song yet</button>)}
           </div>
         </div>
       </div>
 
       {side && <div className="space-header-side">{side}</div>}
     </div>
+  );
+}
+
+/** F3: the header ♪ button plays and pauses the space's profile song (the same one the y2k player card plays). */
+function ProfileSongButton({ spaceId }: { spaceId: Id<"spaces"> }) {
+  const song = useQuery(api.spaces.song, { spaceId });
+  const p = useProfileSong(song?.url);
+  if (!song) {
+    return (
+      <button type="button" className="profile-song" aria-disabled="true" title="pick a song in the space settings">
+        <span aria-hidden="true">♪</span> no song yet
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={`profile-song is-live${p.playing ? " is-playing" : ""}`}
+      onClick={p.toggle}
+      aria-pressed={p.playing}
+      aria-label={`${p.playing ? "pause" : "play"} ${song.title}`}
+      title={p.error ? "can't play this one" : undefined}
+    >
+      <span aria-hidden="true">{p.playing ? "❚❚" : "♪"}</span> {song.title}
+    </button>
   );
 }
