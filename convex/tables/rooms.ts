@@ -27,6 +27,8 @@ export const spaces = defineTable({
   // The door (name + look card) a fresh browser walks through. Absent = on;
   // false = straight in on a random persona. #/admin flips it (admin.setDoor).
   door: v.optional(v.boolean()),
+  // F3 profile song (a bundled /music/ track or an https audio link) and F9 skin id; any member sets them, everyone sees them live
+  songUrl: v.optional(v.string()), songTitle: v.optional(v.string()), skin: v.optional(v.string()),
 })
   .index("by_name", ["name"]).index("by_slug", ["slug"])
   .index("by_owner", ["ownerId"]);
@@ -37,6 +39,8 @@ export const members = defineTable({
   // F1 buddy list: a manual away message (max 80), when it was set, when the tab went idle (2 min hidden), the last counted visit (F2)
   awayMessage: v.optional(v.string()), awaySince: v.optional(v.number()), idleSince: v.optional(v.number()),
   lastVisitAt: v.optional(v.number()),
+  // F8: when this member last saw (or dismissed) the seance, so one return offers it once
+  seanceSeenAt: v.optional(v.number()),
 }).index("by_space", ["spaceId"]).index("by_space_user", ["spaceId", "userId"]).index("by_user", ["userId"]);
 
 export const widgets = defineTable({

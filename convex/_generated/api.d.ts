@@ -34,6 +34,7 @@ import type * as recap from "../recap.js";
 import type * as rightOfWay from "../rightOfWay.js";
 import type * as roomBrief from "../roomBrief.js";
 import type * as roomPresence from "../roomPresence.js";
+import type * as seance from "../seance.js";
 import type * as seat from "../seat.js";
 import type * as seed from "../seed.js";
 import type * as spaces from "../spaces.js";
@@ -91,6 +92,7 @@ declare const fullApi: ApiFromModules<{
   rightOfWay: typeof rightOfWay;
   roomBrief: typeof roomBrief;
   roomPresence: typeof roomPresence;
+  seance: typeof seance;
   seat: typeof seat;
   seed: typeof seed;
   spaces: typeof spaces;
