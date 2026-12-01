@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { BUNDLED_TRACKS, isSongUrl } from "../lib/song";
+import { SKINS } from "../lib/skins";
 import {
   SPACE_ACCENTS,
   SPACE_THEME_PRESETS,
@@ -163,6 +164,7 @@ export function SpaceEditorPanel({
           </section>
 
           {liveSpaceId && <SongSection spaceId={liveSpaceId as Id<"spaces">} />}
+          {liveSpaceId && <SkinSection spaceId={liveSpaceId as Id<"spaces">} />}
 
           <section className="space-editor-section">
             <h3>Room accent</h3>
@@ -230,6 +232,26 @@ function SongSection({ spaceId }: { spaceId: Id<"spaces"> }) {
       </div>
       {error && <p className="space-editor-help" role="alert">{error}</p>}
       <p className="space-editor-help">Nothing plays on its own. Everyone presses play for themselves.</p>
+    </section>
+  );
+}
+/** F9: four skins, live for every member. */
+function SkinSection({ spaceId }: { spaceId: Id<"spaces"> }) {
+  const skin = useQuery(api.spaces.skin, { spaceId });
+  const setSkin = useMutation(api.spaces.setSkin);
+  const current = skin ?? "";
+  return (
+    <section className="space-editor-section">
+      <h3>Skin</h3>
+      <div className="space-wallpaper-grid">
+        {SKINS.map((skin) => (
+          <button key={skin.id} type="button" className={current === skin.id ? "is-selected" : ""} aria-pressed={current === skin.id} onClick={() => void setSkin({ spaceId, skin: current === skin.id ? "" : skin.id }).catch(() => {})}>
+            <span className="space-wallpaper-preview" aria-hidden="true" style={{ background: skin.background, borderColor: skin.accent }}><i style={{ background: skin.accent }} /><i /><i /></span>
+            <strong>{skin.name}</strong>
+          </button>
+        ))}
+      </div>
+      <p className="space-editor-help">Changes every member's screen at once. Tap the chosen one again for none.</p>
     </section>
   );
 }

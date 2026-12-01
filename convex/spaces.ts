@@ -9,6 +9,7 @@ import schema from "./schema";
 import { pollTallies } from "./votes";
 import { messagesCounter, spacesCounter, widgetsCounter } from "./stats";
 import { requireSeat, canRead } from "./seat";
+import { isSkinId } from "../src/lib/skins";
 import { BUNDLED_TRACKS, cleanTitle, isSongUrl, titleFor } from "../src/lib/song";
 
 const RETIRED_SPACE_SLUGS = ["buildclub", "trip"] as const;
@@ -273,6 +274,26 @@ export const seedSong = internalMutation({
     return true;
   },
 });
+export const skin = query({
+  args: { spaceId: v.id("spaces") },
+  returns: v.union(v.string(), v.null()),
+  handler: async (ctx, { spaceId }) => {
+    if (!(await canRead(ctx, spaceId))) return null;
+    return (await ctx.db.get(spaceId))?.skin ?? null;
+  },
+});
+/** F9: any member picks one of the four skins; everyone sees it live. An empty id clears it. */
+export const setSkin = mutation({
+  args: { spaceId: v.id("spaces"), skin: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { spaceId, skin }) => {
+    await requireSeat(ctx, spaceId);
+    if (skin !== "" && !isSkinId(skin)) throw new Error("unknown skin");
+    await ctx.db.patch(spaceId, { skin: skin === "" ? undefined : skin });
+    return null;
+  },
+});
+
 /** Delete your own space, and everything in it. */
 export const deleteSpace = mutation({
   args: { spaceId: v.id("spaces") },

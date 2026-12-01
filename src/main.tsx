@@ -16,6 +16,7 @@ import "./styles/board.css";
 import "./styles/cards.css";
 import "./styles/layout.css";
 import "./styles/pages.css";
+import "./styles/skins.css";
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
 const mode = getDataMode();

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { SpaceMeta } from "./types";
+import { skinOf } from "../lib/skins";
 
 export type SpaceThemeId =
   | "blush"
@@ -102,5 +103,19 @@ export function spaceCustomizationStyle(customization: SpaceCustomization): Spac
     ...(customization.theme === "custom"
       ? { backgroundColor: background, backgroundImage: "none" }
       : {}),
+  };
+}
+
+/** F9: the wall colour and accent a skin sets, on top of the room's own theme. Empty for no skin. */
+export function skinStyle(skinId: string | undefined | null): SpaceStyle {
+  const skin = skinOf(skinId);
+  if (!skin) return {};
+  return {
+    "--space-accent": skin.accent,
+    "--space-accent-ink": "#111114",
+    "--space-heading-color": "#ffffff",
+    "--space-muted-color": "rgba(255, 255, 255, 0.72)",
+    backgroundColor: skin.background,
+    backgroundImage: "none",
   };
 }
