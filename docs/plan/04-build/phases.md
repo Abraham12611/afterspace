@@ -57,9 +57,9 @@ Deadline: **Fri Dec 4, 2026, 2:00 PM PT (11:00 PM GMT+1)**. Aim to submit Dec 4 
 - [x] P3.4 F5 spirit board: `src/lib/spiritBoard.ts` + PBT, card, server lock
 - [x] P3.5 F7 receipt photo → split: `src/lib/receipt.ts` + PBT, capture sheet, vision call, confirm
 - [x] P3.6 F6 sealed letters + time capsule
-- [ ] P3.7 F8 séance sheet
-- [ ] P3.8 F3 y2k player
-- [ ] P3.9 F9 space skins (cut first)
+- [x] P3.7 F8 séance sheet
+- [x] P3.8 F3 y2k player
+- [x] P3.9 F9 space skins (cut first)
 **Exit:** U1-U10 in user-flows.md pass on desktop and phone.
 
 ## P4. Quality
