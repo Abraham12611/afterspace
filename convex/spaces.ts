@@ -234,11 +234,14 @@ export const renameSpace = mutation({
 });
 
 /** F3: the space's profile song, for the header button and the y2k player card. */
+// spaceId is a string on purpose: the page can briefly pass a slug placeholder ("coven") before the live id
+// arrives, and a v.id validator error there would crash the whole page. Anything that isn't a real id reads as null.
 export const song = query({
-  args: { spaceId: v.id("spaces") },
+  args: { spaceId: v.string() },
   returns: v.union(v.object({ url: v.string(), title: v.string() }), v.null()),
-  handler: async (ctx, { spaceId }) => {
-    if (!(await canRead(ctx, spaceId))) return null;
+  handler: async (ctx, args) => {
+    const spaceId = ctx.db.normalizeId("spaces", args.spaceId);
+    if (!spaceId || !(await canRead(ctx, spaceId))) return null;
     const space = await ctx.db.get(spaceId);
     if (!space?.songUrl) return null;
     return { url: space.songUrl, title: titleFor(space.songUrl, space.songTitle) };
@@ -275,10 +278,11 @@ export const seedSong = internalMutation({
   },
 });
 export const skin = query({
-  args: { spaceId: v.id("spaces") },
+  args: { spaceId: v.string() },
   returns: v.union(v.string(), v.null()),
-  handler: async (ctx, { spaceId }) => {
-    if (!(await canRead(ctx, spaceId))) return null;
+  handler: async (ctx, args) => {
+    const spaceId = ctx.db.normalizeId("spaces", args.spaceId);
+    if (!spaceId || !(await canRead(ctx, spaceId))) return null;
     return (await ctx.db.get(spaceId))?.skin ?? null;
   },
 });

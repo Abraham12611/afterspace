@@ -1,9 +1,9 @@
 ﻿import type { CSSProperties } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import type { Id } from "../../convex/_generated/dataModel";
 import type { Widget } from "../data/types";
 import { getDataMode } from "../live/dataMode";
+import { useLiveSpaceId } from "../live/useLiveSpaceId";
 import { useProfileSong } from "../live/profileSong";
 import { BUNDLED_TRACKS, formatTime, progressOf, titleFor } from "../lib/song";
 import "../styles/y2k-player.css";
@@ -22,7 +22,8 @@ export function Y2kPlayerWidget(props: Props) {
 }
 
 function LivePlayer({ style, spaceId }: Props & { spaceId: string }) {
-  const song = useQuery(api.spaces.song, { spaceId: spaceId as Id<"spaces"> });
+  const liveId = useLiveSpaceId(spaceId);
+  const song = useQuery(api.spaces.song, liveId ? { spaceId: liveId } : "skip");
   const p = useProfileSong(song?.url);
   return (
     <PlayerView

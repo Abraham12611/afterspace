@@ -4,6 +4,7 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { Widget } from "../data/types";
 import { getDataMode } from "../live/dataMode";
+import { useLiveSpaceId } from "../live/useLiveSpaceId";
 import { DWELL_MS, FRESH_MS, MIN_HANDS, answerUnder, arcLayout, mean, type Pt } from "../lib/spiritBoard";
 import "../styles/spirit-board.css";
 
@@ -43,7 +44,14 @@ type Props = {
 export function SpiritBoardWidget(props: Props) {
   // mock mode (the widget lab) has no backend: the board is drawn, not played
   if (getDataMode() === "mock" || !props.spaceId || !props.identity || !props.onCursor) return <BoardView {...props} hands={[]} holding={false} mine={null} />;
-  return <LiveBoard {...props} identity={props.identity} onCursor={props.onCursor} spaceId={props.spaceId} />;
+  return <LiveBoardGate {...props} identity={props.identity} onCursor={props.onCursor} spaceId={props.spaceId} />;
+}
+
+/** Cards get the slug as spaceId; holds, locks and the hands query need the real id. Draw the board until it resolves. */
+function LiveBoardGate(props: Props & { spaceId: string; identity: SpiritBoardIdentity; onCursor: NonNullable<Props["onCursor"]> }) {
+  const liveId = useLiveSpaceId(props.spaceId);
+  if (!liveId) return <BoardView {...props} hands={[]} holding={false} mine={null} />;
+  return <LiveBoard {...props} spaceId={liveId} />;
 }
 
 type HandView = { userId: string; name: string; color: string; x: number; y: number };

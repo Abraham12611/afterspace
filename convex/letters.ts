@@ -108,9 +108,11 @@ async function shape(ctx: QueryCtx, letter: Doc<"letters">, me: Doc<"members">):
 
 /** The letter behind an envelope card, as the caller may see it. Null for a card that isn't a sealed letter (an old emailed one). */
 export const forCard = query({
-  args: { widgetId: v.id("widgets") },
+  args: { widgetId: v.string() }, // string: a mock/placeholder card id reads as null instead of crashing the page
   returns: v.union(view, v.null()),
-  handler: async (ctx, { widgetId }) => {
+  handler: async (ctx, args) => {
+    const widgetId = ctx.db.normalizeId("widgets", args.widgetId);
+    if (!widgetId) return null;
     const letter = await ctx.db.query("letters").withIndex("by_widget", (q) => q.eq("widgetId", widgetId)).first();
     if (!letter) return null;
     const me = await memberOf(ctx, letter.spaceId);

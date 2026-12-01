@@ -48,10 +48,12 @@ async function handsOf(ctx: QueryCtx, spaceId: Id<"spaces">, widgetId: Id<"widge
 
 /** Everyone with a hand on this board and where they point, for the planchette and the name tags. */
 export const hands = query({
-  args: { spaceId: v.id("spaces"), widgetId: v.id("widgets") },
+  args: { spaceId: v.string(), widgetId: v.string() }, // strings: placeholder ids read as [] instead of crashing the page
   returns: v.array(v.object({ userId: v.string(), name: v.string(), color: v.string(), x: v.number(), y: v.number(), updatedAt: v.number() })),
-  handler: async (ctx, { spaceId, widgetId }) => {
-    if (!(await canRead(ctx, spaceId))) return [];
+  handler: async (ctx, args) => {
+    const spaceId = ctx.db.normalizeId("spaces", args.spaceId);
+    const widgetId = ctx.db.normalizeId("widgets", args.widgetId);
+    if (!spaceId || !widgetId || !(await canRead(ctx, spaceId))) return [];
     const widget = await ctx.db.get(widgetId);
     if (!widget || widget.spaceId !== spaceId || widget.type !== "spiritBoard") return [];
     return await handsOf(ctx, spaceId, widgetId);
