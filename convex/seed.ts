@@ -290,21 +290,48 @@ async function seedHaunt(ctx: MutationCtx) {
 export const reset = internalMutation({
   args: {},
   returns: v.union(v.id("spaces"), v.null()),
+  handler: async (ctx) => wipeAndSeed(ctx),
+});
+
+async function wipeAndSeed(ctx: MutationCtx) {
+  // Wiping every table means every sharded-counter total goes to zero too,
+  // so reset directly instead of decrementing per deleted row.
+  await spacesCounter.reset(ctx);
+  await widgetsCounter.reset(ctx);
+  await messagesCounter.reset(ctx);
+  for (const table of ["messages", "votes", "paintMarks", "presence", "widgets", "members", "spaces", "recaps"] as const) {
+    const rows = await ctx.db.query(table).collect();
+    for (const row of rows) {
+      await ctx.db.delete(row._id);
+      if (table === "votes") await pollTallies.delete(ctx, row as Doc<"votes">);
+      if (table === "members") await memberCounts.delete(ctx, row as Doc<"members">);
+    }
+  }
+  return seedAll(ctx);
+}
+
+/**
+ * Demo reset (before recording the video): wipes the seeded rooms like `reset`, and also every Afterspace table
+ * that points at members or cards (visits, pet, graveyard, letters, receipts, holds, AI write log), so nothing is
+ * left dangling. Keeps `modelCalls` (metrics for the write-up) and auth tables. Then re-seed with
+ * `seed:demo`, `visits:seedDemo`, `spaces:seedSong`, `familiar:fastForward` (see docs/plan/03-architecture/env-and-deploy.md).
+ */
+export const resetDemo = internalMutation({
+  args: {},
+  returns: v.number(),
   handler: async (ctx) => {
-    // Wiping every table means every sharded-counter total goes to zero too,
-    // so reset directly instead of decrementing per deleted row.
-    await spacesCounter.reset(ctx);
-    await widgetsCounter.reset(ctx);
-    await messagesCounter.reset(ctx);
-    for (const table of ["messages", "votes", "paintMarks", "presence", "widgets", "members", "spaces", "recaps"] as const) {
-      const rows = await ctx.db.query(table).collect();
-      for (const row of rows) {
+    let removed = 0;
+    for (const table of [
+      "visits", "familiars", "graveyard", "spiritLocks", "letters", "receipts",
+      "leases", "pending", "aiWrites", "choiceVotes", "deals", "links", "briefs",
+    ] as const) {
+      for (const row of await ctx.db.query(table).collect()) {
         await ctx.db.delete(row._id);
-        if (table === "votes") await pollTallies.delete(ctx, row as Doc<"votes">);
-        if (table === "members") await memberCounts.delete(ctx, row as Doc<"members">);
+        removed++;
       }
     }
-    return seedAll(ctx);
+    await wipeAndSeed(ctx);
+    return removed;
   },
 });
 

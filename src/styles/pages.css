@@ -209,7 +209,8 @@
 }
 
 .claim-card.is-gate {
-  width: 380px;
+  width: min(380px, calc(100vw - 24px));
+  margin-inline: auto;
   border-radius: 10px;
   background-color: var(--color-card);
   background-image:

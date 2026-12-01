@@ -946,11 +946,12 @@ export function SpaceHeader({
               className={`add-widget-button ${addOpen ? "is-active" : ""}`}
               onClick={onAddClick}
               aria-expanded={addOpen}
+              aria-label="add a card"
             >
               <svg className="add-widget-icon header-key-glyph" viewBox="0 0 12 12" aria-hidden="true">
                 <path d="M6 1.75v8.5M1.75 6h8.5" />
               </svg>
-              add
+              <span className="add-label">add</span>
             </button>
             <button
               ref={inviteButtonRef}

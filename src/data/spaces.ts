@@ -192,20 +192,14 @@ export const COVEN_WIDGETS: Widget[] = [
   },
   {
     id: "playlist",
-    type: "playlist",
+    type: "y2kPlayer",
     x: 960,
     y: 312,
     w: 290,
     h: 176,
     z: 3,
     rotate: -1,
-    data: {
-      title: "now playing",
-      stationId: "indiepop",
-      playedBy: "theo",
-      playing: false,
-      vibes: ["wren", "priya", "juno"],
-    },
+    data: { title: "profile song" },
   },
   {
     id: "quote",

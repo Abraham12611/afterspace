@@ -325,7 +325,17 @@ body:has(.demo-banner) {
   }
 
   .profile-header .space-title-block h1 {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
+    line-height: 1.05;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  /* the add/invite pills keep their icons only, so the space name gets the room */
+  .profile-header .space-header-side :is(.add-label, .invite-button-label) {
+    display: none;
   }
 
   .profile-mood {
@@ -503,6 +513,10 @@ body:has(.demo-banner) {
 
 .space-tabs .create-space-button .space-tab-name {
   color: var(--color-card);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  rotate: none;
 }
 
 .space-tabs .space-link-dot {

@@ -91,7 +91,7 @@ export const seedDemo = internalMutation({
       await ctx.db.patch(member._id, patch);
       // everyone but dante is "online" for the next 6 hours, so the list looks lived in
       if (name !== "dante") {
-        await roomPresence.heartbeat(ctx, buddyRoomId(space._id), `seed:coven:${name}`, `seed-${name}`, 6 * 60 * 60 * 1000);
+        await roomPresence.heartbeat(ctx, buddyRoomId(space._id), `seed:coven:${name}`, `seed-${space._id}-${name}`, 6 * 60 * 60 * 1000);
       }
     }
     return { visits, away: awayCount };

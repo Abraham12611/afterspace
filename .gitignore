@@ -100,3 +100,5 @@ design/contact-sheet*.png
 .vercel
 .env*
 !.env.local.example
+design/qa/
+backups/
