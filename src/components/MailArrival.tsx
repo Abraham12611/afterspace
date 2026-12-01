@@ -29,7 +29,9 @@ import { playSound } from "../lib/sounds";
  * · reading · deciding — clocked off the event's own `createdAt`, holds until
  * the router's verdict (`label`) lands, stamps it, prints the reason, then
  * FLIPs to the widget it filed into. The reply tick waits for `repliedAt`.
- * Parked for the sealed-letters feature (F6): nothing feeds it events yet.
+ * Fed by sealed letters (F6): LettersLayer turns a letter that lands for you
+ * into an event with label "letter" and the envelope card's widget id, so the
+ * envelope flies onto the card. (Upstream fed it from email, which is gone.)
  */
 
 const FRESH_MS = 3000; // younger than this at mount → it lands, with sound

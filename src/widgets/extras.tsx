@@ -8,6 +8,14 @@ import "./itinerary.css";
 import "./rsvp-phone.css";
 import { getIdentity } from "../live/identity";
 import { getDataMode } from "../live/dataMode";
+import { useMutation, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { describeOpens, envelopeLine } from "../lib/letters";
+import { openReceiptCapture, useLayerActive } from "../lib/afterEvents";
+import "../styles/letters.css";
+import "../styles/receipts.css";
 import {
   DEFAULT_STATION_ID,
   getRadioSnapshot,
@@ -1240,7 +1248,11 @@ function useCountUp(value: number, ms = 520) {
   return shown;
 }
 
+/** Whole dollars stay "84"; anything with cents shows two places ("84.50"). */
+const dollars = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+
 export function ExpenseSplitWidget({ widget, style }: { widget: Widget; style: Style }) {
+  const layerActive = useLayerActive();
   const splits = widget.data.splits as {
     name: string;
     owes: number;
@@ -1277,6 +1289,18 @@ export function ExpenseSplitWidget({ widget, style }: { widget: Widget; style: S
       <div className="expense-heading">
         <h3>{String(widget.data.title)}</h3>
         <span className="expense-slip">iou slip</span>
+        {layerActive && (
+          <button
+            type="button"
+            className="expense-scan"
+            onClick={() => {
+              playSound("tap");
+              openReceiptCapture(widget.id);
+            }}
+          >
+            scan a receipt
+          </button>
+        )}
       </div>
       <ul>
         {splits.map((split, index) => {
@@ -1291,9 +1315,9 @@ export function ExpenseSplitWidget({ widget, style }: { widget: Widget; style: S
               <span className="expense-name">{split.name.toLowerCase()}</span>
               <i className="expense-dots" aria-hidden="true" />
               {split.owes > 0 ? (
-                <span className="expense-owes">owes ${split.owes}</span>
+                <span className="expense-owes">owes ${dollars(split.owes)}</span>
               ) : (
-                <span className="expense-paid">paid ${split.paid}</span>
+                <span className="expense-paid">paid ${dollars(split.paid)}</span>
               )}
             </li>
           );
@@ -1302,7 +1326,7 @@ export function ExpenseSplitWidget({ widget, style }: { widget: Widget; style: S
       <div className="expense-total">
         <span>total</span>
         <i className="expense-dots" aria-hidden="true" />
-        <strong>${shownTotal}</strong>
+        <strong>${dollars(shownTotal)}</strong>
       </div>
       {because ? (
         <BecauseSlip because={because} tone="pinned" />
@@ -1339,7 +1363,102 @@ export function ItineraryWidget({ widget, style }: { widget: Widget; style: Styl
  *  With `onOpen` wired (live), open/closed is `data.sealed` on the widget —
  *  one person opening it opens it on every screen (docs/mail.md goal 3).
  *  Without it (mock), it's per-tab state as before. */
-export function LetterWidget({
+/**
+ * A letter card. In a live space (`onOpen` wired) a card made by
+ * `letters.send` is a sealed letter: the envelope shows who it's from and for,
+ * and the text arrives only for the sender and an addressee who opened it
+ * (convex/letters.ts). Other letter cards (the mock labs, old emailed ones)
+ * keep the shared open/closed behavior below.
+ */
+export function LetterWidget(props: { widget: Widget; style: Style; onOpen?: (open: boolean) => void }) {
+  return props.onOpen ? <LiveLetter {...props} onOpen={props.onOpen} /> : <LegacyLetter {...props} />;
+}
+
+type LetterView = NonNullable<FunctionReturnType<typeof api.letters.forCard>>;
+
+function LiveLetter({ widget, style, onOpen }: { widget: Widget; style: Style; onOpen: (open: boolean) => void }) {
+  const view = useQuery(api.letters.forCard, { widgetId: widget.id as Id<"widgets"> });
+  // still loading, or an old letter with no row behind it: the shared-open card
+  if (!view) return <LegacyLetter widget={widget} style={style} onOpen={onOpen} />;
+  return <SealedLetter view={view} style={style} />;
+}
+
+function SealedLetter({ view, style }: { view: LetterView; style: Style }) {
+  const open = useMutation(api.letters.open);
+  const [shown, setShown] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (view.unlocked || view.openAt === undefined) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, [view.unlocked, view.openAt]);
+
+  const locked = !view.unlocked && (view.openAt === undefined || view.openAt > now);
+  const line = envelopeLine(view.toNames, view.toAll, locked ? view.openAt : undefined, now);
+  const readBy = view.readBy.map((name) => name.toLowerCase()).join(", ");
+  let status = "sealed";
+  if (view.mine) status = readBy ? `read by ${readBy}` : locked ? describeOpens(view.openAt, now) : "sealed. not read yet";
+  else if (view.canOpen) status = locked ? describeOpens(view.openAt, now) : view.iOpened ? "tap to read again" : "ready. tap to open";
+  const paperOn = shown && view.text !== undefined;
+  const nope = () => {
+    setShake(true);
+    window.setTimeout(() => setShake(false), 340);
+  };
+
+  const click = async () => {
+    playSound("tap");
+    if (view.canOpen && !locked && !view.iOpened) {
+      const result = await open({ letterId: view.id }).catch(() => null);
+      if (!result?.ok) return nope();
+    } else if (view.canOpen && locked) {
+      return nope();
+    } else if (!view.mine) {
+      return nope();
+    }
+    setShown(true);
+  };
+
+  return (
+    <div
+      className={`widget-shell widget-letter is-afterletter${paperOn ? " is-open" : ""}${locked ? " is-locked" : ""}${shake ? " is-shaking" : ""}`}
+      style={style}
+    >
+      <button type="button" className="letter-envelope" data-testid="letter-envelope" aria-label={`letter from ${view.fromName}, ${line}, ${status}`} onClick={() => void click()}>
+        <span className="letter-flap" aria-hidden="true" />
+        <span className="letter-stamp" aria-hidden="true" />
+        <span className="letter-seal" aria-hidden="true" />
+        <span className="letter-meta">
+          <strong>from {view.fromName.toLowerCase()}</strong>
+          <span>{line}</span>
+          <em className="letter-status">{status}</em>
+        </span>
+      </button>
+      <article className="letter-paper" aria-hidden={!paperOn}>
+        <header className="letter-paper-head">
+          <strong>a letter from {view.fromName.toLowerCase()}</strong>
+          <span>{line}</span>
+        </header>
+        <p>{view.text ?? ""}</p>
+        {view.photoUrl && <img src={view.photoUrl} alt="photo in the letter" />}
+        {view.mine && <span className="letter-read">{readBy ? `read by ${readBy}` : "not read yet"}</span>}
+        <button
+          type="button"
+          className="letter-fold-hint"
+          tabIndex={paperOn ? 0 : -1}
+          onClick={() => {
+            playSound("tap");
+            setShown(false);
+          }}
+        >
+          fold it back
+        </button>
+      </article>
+    </div>
+  );
+}
+
+function LegacyLetter({
   widget,
   style,
   onOpen,

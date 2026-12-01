@@ -30,6 +30,11 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   voiceRoomDay: { kind: "fixed window", rate: 300, period: DAY, shards: 5 },
   // The orb's wake-up ping costs nothing, but it is not an open relay.
   voiceWarm: { kind: "token bucket", rate: 6, period: MINUTE, capacity: 6 },
+  // F6 sealed letters: ten sends in a minute is a script (convex/letters.ts)
+  lettersPerPerson: { kind: "token bucket", rate: 10, period: MINUTE, capacity: 10 },
+  // F7 receipts (convex/receipts.ts): a vision call each, so per person a few a minute and per space 20 a day
+  receiptPerPerson: { kind: "token bucket", rate: 4, period: MINUTE, capacity: 4 },
+  receiptSpaceDay: { kind: "fixed window", rate: 20, period: DAY },
 });
 
 /**

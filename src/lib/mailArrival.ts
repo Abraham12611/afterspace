@@ -71,7 +71,7 @@ export const MAIL_COPY: Record<
 > = {
   receipt: { stamp: () => "receipt", decided: "a receipt", filed: "filing it → expenses" },
   booking: { stamp: () => "booking", decided: "a booking", filed: "filing it → the trip" },
-  letter: { stamp: () => "letter", decided: "a letter", filed: "sealed it onto the space" },
+  letter: { stamp: () => "sealed", decided: "a sealed letter", filed: "pinned it to the space" },
   links: {
     stamp: (event) => {
       const count = Number(event.because?.match(/^(\d+) link/)?.[1] ?? 0);

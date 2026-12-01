@@ -1,0 +1,363 @@
+/* F6 sealed letters: the composer sheet (shared with the receipt sheet), the sealed envelope card, the read toast. Tokens only. */
+
+.after-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-paper-deep) 72%, transparent);
+  animation: after-scrim-in var(--dur-quick, 160ms) linear;
+}
+
+.after-sheet {
+  width: min(100%, 480px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 14px 14px 0 0;
+  background: var(--color-paper-deep);
+  color: var(--color-card);
+  border: 1px solid color-mix(in srgb, var(--color-card) 24%, transparent);
+  box-shadow: 0 -10px 40px color-mix(in srgb, var(--color-paper) 80%, transparent), 0 0 24px color-mix(in srgb, var(--color-candle) 14%, transparent);
+  animation: after-sheet-in var(--dur-arrive, 280ms) var(--ease-pop, ease-out);
+}
+
+@media (min-width: 641px) {
+  .after-sheet-scrim {
+    align-items: center;
+  }
+  .after-sheet {
+    border-radius: 14px;
+  }
+}
+
+.after-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.after-sheet-head h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.after-sheet-x {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-card) 30%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.after-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.after-field legend,
+.after-label {
+  padding: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--color-ghost);
+}
+
+.after-field textarea,
+.after-field input[type="text"],
+.after-field input[type="number"],
+.after-date {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-card) 30%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-card) 6%, var(--color-paper-deep));
+  color: var(--color-card);
+  font: inherit;
+  font-size: 16px; /* no zoom on phones */
+  resize: vertical;
+}
+
+.after-field input[type="file"] {
+  color: var(--color-ghost);
+  font-size: 14px;
+  max-width: 100%;
+}
+
+.after-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.after-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--color-card) 30%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-card);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.after-chip[aria-pressed="true"] {
+  border-color: var(--color-candle);
+  background: color-mix(in srgb, var(--color-candle) 18%, transparent);
+  color: var(--color-candle);
+}
+
+.after-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.after-hint {
+  font-size: 13px;
+  color: var(--color-ghost);
+}
+
+.after-hint.is-bad,
+.after-error {
+  color: var(--color-blood);
+}
+
+.after-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--color-card);
+  font-size: 14px;
+}
+
+.after-link {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-candle);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.after-sheet-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.after-primary,
+.after-secondary {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.after-primary {
+  border: 1px solid var(--color-candle);
+  background: var(--color-candle);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.after-secondary {
+  border: 1px solid color-mix(in srgb, var(--color-card) 30%, transparent);
+  background: transparent;
+  color: var(--color-card);
+}
+
+.after-primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.after-sheet :is(button, input, textarea, a):focus-visible,
+.widget-letter :is(button):focus-visible {
+  outline: 2px solid var(--color-candle);
+  outline-offset: 2px;
+}
+
+.letter-photo {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.letter-photo img {
+  max-width: 140px;
+  max-height: 110px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* the buddy list footer button */
+.buddy-letter-all {
+  margin: 6px 10px 2px;
+  min-height: 36px;
+  border: 1px solid color-mix(in srgb, var(--color-card) 30%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-card);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* --- the sealed envelope card (LetterWidget, live) --- */
+
+.widget-letter.is-afterletter .letter-seal {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  font-size: 0;
+  background: url("/ui/wax-seal.png") center / contain no-repeat;
+  box-shadow: none;
+}
+
+/* the arriving envelope wears the same wax seal */
+.mail-env-paper .letter-seal {
+  font-size: 0;
+  background: url("/ui/wax-seal.png") center / contain no-repeat;
+  box-shadow: none;
+}
+
+.widget-letter.is-afterletter.is-locked .letter-envelope {
+  filter: saturate(0.6) brightness(0.92);
+  cursor: default;
+}
+
+.widget-letter.is-afterletter.is-locked .letter-seal::after {
+  content: "";
+  position: absolute;
+  inset: auto -4px -4px auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-candle);
+}
+
+.widget-letter.is-afterletter.is-shaking .letter-envelope {
+  animation: letter-nope 320ms linear;
+}
+
+.widget-letter.is-afterletter.is-open .letter-seal {
+  animation: letter-crack 420ms var(--ease-pop, ease-out) forwards;
+}
+
+.widget-letter.is-afterletter .letter-status {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.widget-letter.is-afterletter .letter-paper {
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.widget-letter.is-afterletter .letter-paper p {
+  margin: 0;
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.widget-letter.is-afterletter .letter-paper img {
+  max-width: 100%;
+  max-height: 120px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.widget-letter.is-afterletter .letter-read {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+/* the "your letter was read" toast */
+.after-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 70;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 14px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-paper) 70%, transparent);
+  animation: after-toast-in var(--dur-arrive, 280ms) var(--ease-pop, ease-out);
+}
+
+@keyframes after-scrim-in {
+  from { opacity: 0; }
+}
+
+@keyframes after-sheet-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+@keyframes after-toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+}
+
+@keyframes letter-nope {
+  20% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+
+@keyframes letter-crack {
+  0% { transform: scale(1) rotate(0); opacity: 1; }
+  40% { transform: scale(1.15) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(0.4) rotate(40deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .after-sheet-scrim,
+  .after-sheet,
+  .after-toast,
+  .widget-letter.is-afterletter.is-shaking .letter-envelope {
+    animation: none;
+  }
+  /* the seal fades instead of cracking */
+  .widget-letter.is-afterletter.is-open .letter-seal {
+    animation: none;
+    transform: none;
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+}

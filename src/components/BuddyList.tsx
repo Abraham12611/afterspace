@@ -5,6 +5,8 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { AWAY_MESSAGE_MAX, IDLE_AFTER_MS, buddyStatus, cleanAwayMessage, doorEvents, type BuddyStatus } from "../lib/buddy";
 import { getDoorSoundEnabled, playDoor, setDoorSoundEnabled, subscribeDoorSound } from "../lib/sounds";
 import { MemberFace } from "./MemberFace";
+import { openLetterComposer } from "../lib/afterEvents";
+import "../styles/letters.css";
 import "../styles/buddy-list.css";
 
 /**
@@ -251,7 +253,7 @@ export function BuddyList({ spaceId, selfUserId }: { spaceId: Id<"spaces">; self
                         </span>
                       )}
                       {!row.isSelf && (
-                        <button type="button" className="buddy-letter" aria-disabled="true" title="letters arrive soon">
+                        <button type="button" className="buddy-letter" onClick={() => openLetterComposer(row.userId)}>
                           write a letter
                         </button>
                       )}
@@ -300,6 +302,10 @@ export function BuddyList({ spaceId, selfUserId }: { spaceId: Id<"spaces">; self
               </div>
             </form>
           )}
+
+          <button type="button" className="buddy-letter-all" onClick={() => openLetterComposer()}>
+            write to everyone
+          </button>
 
           <button type="button" className="buddy-sound" role="switch" aria-checked={soundOn} onClick={() => setDoorSoundEnabled(!soundOn)}>
             <img src={soundOn ? "/ui/toggle-on.png" : "/ui/toggle-off.png"} alt="" width={36} height={20} />

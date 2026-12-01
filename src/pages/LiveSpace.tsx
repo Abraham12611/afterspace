@@ -28,6 +28,7 @@ import { applyEdit } from "../lib/deck/edits";
 import { myPartFor } from "../lib/challenge";
 import { Canvas, SpaceHeader } from "../components/Canvas";
 import { BuddyList } from "../components/BuddyList";
+import { LettersLayer } from "../components/LettersLayer";
 import { FamiliarPet } from "../components/FamiliarPet";
 import { SeanceSheet, SEANCE_EVENT } from "../components/SeanceSheet";
 import { useSpaceProfile } from "../live/useSpaceProfile";
@@ -70,6 +71,7 @@ import { getSoundEnabled, playSound, setSoundEnabled } from "../lib/sounds";
 import {
   defaultSpaceCustomization,
   spaceCustomizationStyle,
+  skinStyle,
   type SpaceCustomization,
 } from "../data/spaceThemes";
 import {
@@ -2326,7 +2328,7 @@ export function LiveSpacePage({
   return (
     <GamesProvider value={games}>
     <JigsawProvider value={jigsaw}>
-    <main className={`paper-bg space-theme-${activeCustomization.theme} relative h-dvh overflow-hidden ${chatOpen ? "has-chat-open" : ""} ${spaceDraft ? "has-editor-open is-room-editing" : editingWidgetId ? "has-editor-open" : ""} ${gateOpen ? "has-entry-gate" : ""} ${gateLeaving ? "is-gate-leaving" : ""} ${claimOpen ? "has-claim-popover" : ""} ${photoGalleryWidget ? "has-photo-gallery" : ""} ${focusedTarget?.kind === "frame" ? "has-frame-focus" : ""} ${focusedTarget?.kind === "widget" ? "has-widget-focus" : ""} ${canvasCameraAnimating ? "is-canvas-camera-animating" : ""} ${canvasAwayFromHome ? "is-canvas-away" : ""} ${spacePan.panning ? "is-canvas-panning" : ""} ${spacePan.spaceHeld ? "is-space-panning" : ""}`} style={spaceCustomizationStyle(activeCustomization)} ref={wrapperRef} data-data-mode={mode} data-space-id={slug}>
+    <main className={`paper-bg space-theme-${activeCustomization.theme} relative h-dvh overflow-hidden ${chatOpen ? "has-chat-open" : ""} ${spaceDraft ? "has-editor-open is-room-editing" : editingWidgetId ? "has-editor-open" : ""} ${gateOpen ? "has-entry-gate" : ""} ${gateLeaving ? "is-gate-leaving" : ""} ${claimOpen ? "has-claim-popover" : ""} ${photoGalleryWidget ? "has-photo-gallery" : ""} ${focusedTarget?.kind === "frame" ? "has-frame-focus" : ""} ${focusedTarget?.kind === "widget" ? "has-widget-focus" : ""} ${canvasCameraAnimating ? "is-canvas-camera-animating" : ""} ${canvasAwayFromHome ? "is-canvas-away" : ""} ${spacePan.panning ? "is-canvas-panning" : ""} ${spacePan.spaceHeld ? "is-space-panning" : ""}`} style={{ ...spaceCustomizationStyle(activeCustomization), ...(mode === "live" ? skinStyle(space?.skin) : {}) }} data-skin={mode === "live" ? space?.skin : undefined} ref={wrapperRef} data-data-mode={mode} data-space-id={slug}>
       <Rail
         activeId={slug}
         onSelectSpace={selectSpace}
@@ -2353,6 +2355,7 @@ export function LiveSpacePage({
         <RoomPresenceHeartbeat roomId={space.slug} userId={presenceId} />
       )}
       {roomEntered && mode === "live" && space?._id && <BuddyList spaceId={space._id} selfUserId={identity.userId} />}
+      {roomEntered && mode === "live" && space?._id && <LettersLayer spaceId={space._id} />}
       {roomEntered && mode === "live" && space?._id && <FamiliarPet spaceId={space._id} slug={space.slug ?? slug} />}
       {roomEntered && mode === "live" && space?._id && (<SeanceSheet spaceId={space._id} onJump={(widgetId) => { setRecapCites([widgetId]); window.requestAnimationFrame(() => panToWidget(widgetId)); window.setTimeout(() => setRecapCites([]), 3200); }} />)}
       <SpaceHeader
