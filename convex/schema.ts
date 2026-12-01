@@ -8,6 +8,7 @@ import * as games from "./tables/games";
 import * as after from "./tables/after";
 import * as social from "./tables/social";
 import * as haunt from "./tables/haunt";
+import * as post from "./tables/post";
 
 // The whole data model at a glance; each table's fields and indexes live in
 // convex/tables/<area>.ts. Shape rationale: docs/data-model-plan.md §11.
@@ -55,4 +56,6 @@ export default defineSchema({
   familiars: haunt.familiars, // the space's pet and its health (F4)
   graveyard: haunt.graveyard, // dead pets and plans, with epitaphs (F4)
   spiritLocks: haunt.spiritLocks, // a spirit board's locked answer (F5)
+  letters: post.letters, // sealed letters and time capsules (F6)
+  receipts: post.receipts, // receipt photos read into a split (F7)
 });

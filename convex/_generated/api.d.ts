@@ -44,6 +44,7 @@ import type * as tables_after from "../tables/after.js";
 import type * as tables_games from "../tables/games.js";
 import type * as tables_haunt from "../tables/haunt.js";
 import type * as tables_mail from "../tables/mail.js";
+import type * as tables_post from "../tables/post.js";
 import type * as tables_rightOfWay from "../tables/rightOfWay.js";
 import type * as tables_rooms from "../tables/rooms.js";
 import type * as tables_social from "../tables/social.js";
@@ -100,6 +101,7 @@ declare const fullApi: ApiFromModules<{
   "tables/games": typeof tables_games;
   "tables/haunt": typeof tables_haunt;
   "tables/mail": typeof tables_mail;
+  "tables/post": typeof tables_post;
   "tables/rightOfWay": typeof tables_rightOfWay;
   "tables/rooms": typeof tables_rooms;
   "tables/social": typeof tables_social;
