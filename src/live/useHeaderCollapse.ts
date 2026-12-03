@@ -29,7 +29,8 @@ export function useHeaderCollapse(): [boolean, (collapsed: boolean) => void] {
       // only the board scrolls the header away, not a card's list or a sheet
       if (el !== document.scrollingElement && !el.matches(".space-scroll, .phone-board, main, .paper-bg")) return;
       const top = el.scrollTop;
-      const prev = tops.current.get(el) ?? top;
+      // a scroller we haven't seen yet started at the top, so one big jump still folds the header
+      const prev = tops.current.get(el) ?? 0;
       tops.current.set(el, top);
       setState((s) => onScroll(s, prev, top));
     };

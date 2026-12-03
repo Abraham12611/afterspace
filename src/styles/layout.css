@@ -863,8 +863,7 @@ body:has(
     .widget-thread-dock,
     .widget-editor-panel
   )
-  main
-  .action-dock {
+  :is(main .action-dock, .orb-hint) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -902,7 +901,7 @@ body:has(
   }
 
   /* an open buddy sheet takes the bottom of the screen: the dock steps aside */
-  body:has(.buddy-list:not(.is-minimized)) main .action-dock {
+  body:has(.buddy-list:not(.is-minimized)) :is(main .action-dock, .orb-hint) {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
