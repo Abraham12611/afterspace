@@ -8,7 +8,7 @@ import {
   WIDGET_MOTION,
   usePeerMotion,
 } from "../live/peerMotion";
-import { DECISION_WIDGET, getSpace, SPACE_CURSORS } from "../data/spaces";
+import { DECISION_WIDGET, getSpace, SPACE_CURSORS, SPACES_BY_ID } from "../data/spaces";
 import type { SpaceMember, SpaceMeta, Widget } from "../data/types";
 import { useSpaceEntrance, wavefrontDelays } from "../lib/entrance";
 import { isPointing } from "../live/presenceTypes";
@@ -33,7 +33,7 @@ import type {
 import { playSound } from "../lib/sounds";
 import { BoardLinkContext } from "../widgets/challenge";
 import { LinkThreads, type ThreadLink } from "./LinkThreads";
-import { inviteUrlForSpace } from "../lib/routes";
+import { DEFAULT_SPACE_SLUG, inviteUrlForSpace, normalSpaceHash } from "../lib/routes";
 
 type WidgetPlacement = Partial<Pick<Widget, "x" | "y" | "z" | "w" | "h">>;
 /** Where a hand sits on a card it is holding, for the one peer who can be
@@ -879,6 +879,12 @@ export function SpaceHeader({
               <span className="space-edit-label">edit</span>
             </button>
             {knowsDoor}
+            {liveSpace && !SPACES_BY_ID[liveSpace.slug] && (
+              <a className="space-edit-button space-home-link" href={normalSpaceHash(DEFAULT_SPACE_SLUG)} data-testid="back-to-demo">
+                <span aria-hidden="true">←</span>
+                <span className="space-edit-label">back to the demo</span>
+              </a>
+            )}
           </>
         }
         side={

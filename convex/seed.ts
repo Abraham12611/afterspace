@@ -2,6 +2,10 @@ import { internalMutation, type MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { SPACES_BY_ID, type Widget } from "../src/data/spaces";
+import { TOUR_EXTRAS, type TourExtras } from "../src/data/tourSpaces";
+import { ART_H, ART_REGIONS, ART_W } from "../src/widgets/cozyColorArt";
+import { envelopeLine } from "../src/lib/letters";
+import { bornAtOf, demoEvents } from "../src/lib/demoPet";
 import { getGlobalThread, getThreadsForSpace } from "../src/data/chat";
 import { retireCutSpaceRows, memberCounts } from "./spaces";
 import { pollTallies } from "./votes";
@@ -101,6 +105,7 @@ async function seedSpace(
   widgets: Widget[] = meta.widgets,
 ) {
   const slug = meta.id;
+  const extras = TOUR_EXTRAS[slug];
   const size = meta.canvasSize ?? { width: 1640, height: 1080 };
   const spaceId = await ctx.db.insert("spaces", {
     name: meta.name,
@@ -113,9 +118,11 @@ async function seedSpace(
     canvasH: size.height,
     createdAt: now,
     lastActivityAt: now,
+    ...(extras ? { skin: extras.skin, songUrl: extras.song.url, songTitle: extras.song.title } : {}),
   });
   await spacesCounter.inc(ctx);
 
+  const memberIds = new Map<string, Id<"members">>();
   for (const member of meta.members) {
     const memberId = await ctx.db.insert("members", {
       spaceId,
@@ -124,6 +131,7 @@ async function seedSpace(
       color: member.color,
       lastSeen: now,
     });
+    memberIds.set(member.name, memberId);
     const memberDoc = await ctx.db.get(memberId);
     await memberCounts.insert(ctx, memberDoc!);
   }
@@ -135,8 +143,52 @@ async function seedSpace(
     widgetIds.set(`${slug}:${widget.id}`, id);
   }
   await linkStandings(ctx, widgetIds, slug, widgets);
+  if (extras) await seedTourExtras(ctx, extras, { spaceId, slug, meta, widgetIds, memberIds, now });
 
   return { spaceId, widgetIds };
+}
+
+/**
+ * What a tour space has besides cards (src/data/tourSpaces.ts TOUR_EXTRAS), made once when the space is created:
+ * a half-coloured postcard (paint marks on the cozyColor card) and a sealed letter that opens in the future.
+ * The skin and song are set on the space row itself, and the pet comes from `seedHaunt`.
+ */
+async function seedTourExtras(
+  ctx: MutationCtx,
+  extras: TourExtras,
+  at: { spaceId: Id<"spaces">; slug: string; meta: (typeof SPACES_BY_ID)[string]; widgetIds: Map<string, string>; memberIds: Map<string, Id<"members">>; now: number },
+) {
+  const { spaceId, slug, widgetIds, memberIds, now } = at;
+  if (extras.paint) {
+    const widgetId = widgetIds.get(`${slug}:${extras.paint.widget}`) as Id<"widgets"> | undefined;
+    if (widgetId) {
+      for (const mark of extras.paint.marks) {
+        const region = ART_REGIONS.find((r) => r.id === mark.region);
+        const label = region?.labels[0];
+        const member = at.meta.members.find((m) => m.name === mark.by);
+        if (!region || !label || !member) continue;
+        await ctx.db.insert("paintMarks", {
+          spaceId, widgetId, userId: seedUserId(slug, member.name), authorName: member.name, authorColor: member.color,
+          tone: region.tone, size: 0.04, points: [{ x: label.x / ART_W, y: label.y / ART_H }], regionId: region.id, createdAt: now,
+        });
+      }
+    }
+  }
+  const letter = extras.letter;
+  const from = letter ? memberIds.get(letter.from) : undefined;
+  if (letter && from) {
+    const openAt = now + letter.openInDays * DAY_MS;
+    const letterWidget = await ctx.db.insert("widgets", {
+      spaceId, type: "letter", x: letter.x, y: letter.y, w: 250, h: 170, z: 2, rotate: -1.5,
+      data: { from: letter.from, subject: envelopeLine([], true, openAt, now), receivedAt: now, sealed: true },
+      createdBy: seedUserId(slug, letter.from), createdAt: now,
+    });
+    await widgetsCounter.inc(ctx);
+    const letterId = await ctx.db.insert("letters", {
+      spaceId, from, to: "all", text: letter.text, openAt, unlocked: false, openedBy: [], widgetId: letterWidget, sentAt: now,
+    });
+    await ctx.scheduler.runAt(openAt, internal.letters.unlock, { letterId });
+  }
 }
 
 async function seedSpaceMessages(
@@ -239,6 +291,7 @@ export const demo = internalMutation({
 /**
  * The pets (F4). Only fills what is missing, so a re-run never touches a live pet or a tombstone:
  * - the coven gets "wisp", hungry, so the demo opens with a hint worth acting on;
+ * - flat 4b is okay, across the water is fading (lonely), the night shift is thriving (TOUR_EXTRAS in src/data/tourSpaces.ts);
  * - "the crypt" (fictional members) is a space whose wisp is already dead, with a graveyard entry and its epitaph.
  * To put a pet back in a demo state: `npx convex run familiar:fastForward '{"slug":"coven","to":"hungry"}'`.
  */
@@ -252,6 +305,19 @@ async function seedHaunt(ctx: MutationCtx) {
     await ctx.db.insert("familiars", {
       spaceId: coven._id, name: "wisp", generation: 1, health: h, state: stateOf(h),
       bornAt: now - 60 * HOUR_MS, lastTickAt: now, events,
+    });
+  }
+
+  // the tour spaces' pets: each in its own state, so the demo shows a pet that is content, lonely and thriving
+  for (const [slug, extras] of Object.entries(TOUR_EXTRAS)) {
+    const space = await ctx.db.query("spaces").withIndex("by_slug", (q) => q.eq("slug", slug)).unique();
+    if (!space || (await latestPet(ctx, space._id))) continue;
+    const members = await ctx.db.query("members").withIndex("by_space", (q) => q.eq("spaceId", space._id)).take(5);
+    const events = demoEvents(extras.pet, now, members.map((m) => m.userId));
+    const h = health(events, now);
+    await ctx.db.insert("familiars", {
+      spaceId: space._id, name: "wisp", generation: 1, health: h, state: stateOf(h),
+      bornAt: bornAtOf(events, now), lastTickAt: now, events,
     });
   }
 

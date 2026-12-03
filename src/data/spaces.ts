@@ -1,4 +1,5 @@
 import type { Space, SpaceMeta, Widget } from "./types";
+import { TOUR_CURSORS, TOUR_SPACES, TOUR_SPACES_BY_ID } from "./tourSpaces";
 
 export type { Widget, Space, SpaceMeta, WidgetType } from "./types";
 
@@ -305,6 +306,7 @@ export const SPACES: SpaceMeta[] = [
     preview: "daily q · 3 answered",
     showcase: "birthday HQ · plans, polls, a cabin weekend",
   },
+  ...TOUR_SPACES,
 ];
 
 export const SPACES_BY_ID: Record<string, Space> = {
@@ -313,6 +315,7 @@ export const SPACES_BY_ID: Record<string, Space> = {
     members: COVEN_MEMBERS,
     widgets: COVEN_WIDGETS,
   },
+  ...TOUR_SPACES_BY_ID,
 };
 
 export const SPACE_CURSORS: Record<
@@ -324,6 +327,7 @@ export const SPACE_CURSORS: Record<
     { name: "priya", color: "#3d6eff", x: 1096, y: 578 },
     { name: "wren", color: "#7c5cff", x: 468, y: 298 },
   ],
+  ...TOUR_CURSORS,
 };
 
 export function canvasSizeFor(id: string): { width: number; height: number } {

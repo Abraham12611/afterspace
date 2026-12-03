@@ -214,3 +214,11 @@ All four sheets load from `src/main.tsx` after `index.css`. Tokens and fonts sta
 - The upstream hosted texture (`asset.mmm.page/...png`) is replaced by `--as-grain` everywhere.
 - Still upstream: `cozy-color-same-moon.png`, `cozy-color-poster.svg`, `cozy-poster-starry.svg`, `cozy-poster-wave.svg`. They belong to the paint-by-number card (`widgetDefaults.ts`, `convex/paint.ts`, `cozyColorBoards.ts`, `boards/*.ts`). Redraw them or cut that card.
 - The old `.welcome-*` rules in `index.css` are now unused. Prune them with the other dead CSS.
+
+## Tour spaces (flat 4b, across the water, the night shift)
+| Op | Path | Notes |
+|---|---|---|
+| C | src/data/tourSpaces.ts, 	ourSpaces.test.ts | Three fictional demo spaces: cast, cards, skin, song, pet state, letter, postcard marks |
+| C | src/lib/demoPet.ts, demoPet.test.ts | Events that put a seeded pet in a chosen state |
+| M | src/data/spaces.ts, chat.ts | Add the spaces to SPACES / SPACES_BY_ID / cursors; chat lines per space |
+| M | convex/seed.ts, convex/visits.ts | Seed skin, song, pets, postcard marks and letter; buddy list for every tour space |

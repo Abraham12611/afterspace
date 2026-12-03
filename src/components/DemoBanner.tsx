@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SPACES_BY_ID } from "../data/spaces";
+import { WELCOME_KEY, welcomeWanted } from "../lib/welcome";
+import { isWelcomeOpen, setWelcomeOpen } from "./welcomeState";
 
 /** The page asks the live room to open the space maker (LiveSpace listens). */
-export const MAKE_SPACE_EVENT = "ourspaces:make-space";
+export const MAKE_SPACE_EVENT = "afterspace:make-space";
 
 /**
  * The strip belongs to the tour: the rooms in the fixtures (`SPACES_BY_ID`)
@@ -19,6 +21,38 @@ function recording(): boolean {
   const hashQuery = window.location.hash.split("?")[1] ?? "";
   return [window.location.search, hashQuery].some((q) => new URLSearchParams(q).get("take") === "1");
 }
+
+/** The query param from `?x=` or from the hash's own query (`#/space/a?x=`). */
+function param(name: string): string | null {
+  const hashQuery = window.location.hash.split("?")[1] ?? "";
+  return new URLSearchParams(window.location.search).get(name) ?? new URLSearchParams(hashQuery).get(name);
+}
+
+function readSeen(): string | null {
+  try {
+    return window.localStorage.getItem(WELCOME_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function markSeen() {
+  try {
+    window.localStorage.setItem(WELCOME_KEY, "seen");
+  } catch {
+    /* private mode: it shows again next visit, which is fine */
+  }
+}
+
+let forceSpent = false;
+function wantsWelcome(): boolean {
+  const wanted = welcomeWanted({ notice: param("notice"), recording: recording(), tour: onTour(), stored: readSeen(), allowForce: !forceSpent });
+  forceSpent = true;
+  return wanted;
+}
+
+/* Decided before the first paint so the orb hint never gets a frame ahead of the welcome. */
+if (typeof window !== "undefined") setWelcomeOpen(wantsWelcome());
 
 /* a take marks the page so CSS can drop what the camera shouldn't see (the card bar on a phone tap, index.css) */
 if (typeof document !== "undefined" && recording()) document.documentElement.dataset.take = "1";
@@ -58,22 +92,37 @@ export function DemoBanner({ onJoinWaitlist, onMakeSpace, pending = false }: { o
       if (onJoinWaitlist) await onJoinWaitlist(email.trim());
       setSubmitted(true);
     } catch {
-      setError("Couldn't save your email. Please try again.");
+      setError("couldn't save your email. try again?");
     } finally {
       setSaving(false);
     }
   }
 
-  /* The notice never opens by itself: a stranger lands in the room. `?notice=1`
-     opens it (takes and the video). */
+  /* The welcome opens by itself on a first visit to a tour page (once per
+     browser, see lib/welcome.ts). The decision was made at load (module top);
+     a later arrival on a tour page (back from a made space) asks again. */
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("notice") === "1") dialog.current?.showModal();
-  }, []);
+    const el = dialog.current;
+    if (!tour) { setWelcomeOpen(false); return; }
+    if (!el || el.open) return;
+    if (isWelcomeOpen() || wantsWelcome()) {
+      setView("notice");
+      setWelcomeOpen(true);
+      el.showModal();
+    }
+  }, [tour]);
 
   function openNotice() {
     setView("notice");
     setSubmitted(false);
+    setWelcomeOpen(true);
     dialog.current?.showModal();
+  }
+
+  /* every way out (buttons, backdrop, Escape, make your own) lands here */
+  function onClosed() {
+    markSeen();
+    setWelcomeOpen(false);
   }
 
   function makeSpace() {
@@ -85,6 +134,7 @@ export function DemoBanner({ onJoinWaitlist, onMakeSpace, pending = false }: { o
     setView("waitlist");
     setSubmitted(false);
     setError("");
+    setWelcomeOpen(true);
     dialog.current?.showModal();
   }
 
@@ -113,7 +163,8 @@ export function DemoBanner({ onJoinWaitlist, onMakeSpace, pending = false }: { o
         )}
       </aside>
 
-      <dialog className="demo-waitlist" ref={dialog} data-testid="demo-waitlist-dialog"
+      <dialog className="demo-waitlist" ref={dialog} data-testid="demo-waitlist-dialog" aria-label="welcome to afterspace"
+        onClose={onClosed}
         onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="demo-waitlist-layout">
           <div className="demo-poster" aria-hidden="true">
@@ -132,47 +183,47 @@ export function DemoBanner({ onJoinWaitlist, onMakeSpace, pending = false }: { o
           <div className="demo-waitlist-content">
             <div className="demo-waitlist-topline">
               {view === "waitlist" && !submitted ? (
-                <button className="demo-waitlist-back" onClick={() => setView("notice")} data-testid="demo-waitlist-back">← The demo</button>
-              ) : <span className="demo-eyebrow"><i /> {view === "notice" ? "A work in progress" : onJoinWaitlist ? "You're on the list" : "Waitlist preview"}</span>}
-              <button className="demo-waitlist-close" onClick={() => dialog.current?.close()} data-testid="demo-waitlist-close" aria-label="Close">×</button>
+                <button className="demo-waitlist-back" onClick={() => setView("notice")} data-testid="demo-waitlist-back">← the demo</button>
+              ) : <span className="demo-eyebrow"><i /> {view === "notice" ? "a work in progress" : onJoinWaitlist ? "you're on the list" : "waitlist preview"}</span>}
+              <button className="demo-waitlist-close" onClick={() => dialog.current?.close()} data-testid="demo-waitlist-close" aria-label="close">×</button>
             </div>
 
             {view === "notice" ? (
               <div className="demo-waitlist-body" data-testid="demo-welcome-notice">
-                <h2>You're in<br /><em>the demo.</em></h2>
-                <p>Built for a hackathon. Open for a look around.</p>
-                <p className="demo-notice-detail">this is a test version of afterspace, so it isn't ready for everyday use yet.</p>
-                <button className="demo-waitlist-submit" onClick={() => dialog.current?.close()} data-testid="demo-notice-explore">Explore the demo <span>↗</span></button>
+                <h2>you're in<br /><em>the demo.</em></h2>
+                <p>built for kiroween. open for a look around.</p>
+                <p className="demo-notice-detail">these spaces are made up. poke anything, it resets.</p>
+                <button className="demo-waitlist-submit" onClick={() => dialog.current?.close()} data-testid="demo-notice-explore">explore the demo <span>→</span></button>
                 <div className="demo-notice-waitlist">
-                  <span>Want a space for your own group?</span>
+                  <span>want one for your own group?</span>
                   {onMakeSpace ? (
-                    <button onClick={makeSpace} data-testid="demo-notice-make">Make your own <span>↗</span></button>
+                    <button onClick={makeSpace} data-testid="demo-notice-make">make your own <span>↗</span></button>
                   ) : (
-                    <button onClick={openWaitlist} data-testid="demo-notice-waitlist">Join the waitlist <span>↗</span></button>
+                    <button onClick={openWaitlist} data-testid="demo-notice-waitlist">join the waitlist <span>↗</span></button>
                   )}
                 </div>
               </div>
             ) : submitted ? (
               <div className="demo-waitlist-body demo-waitlist-confirmation" key="confirmation">
-                <h2>{onJoinWaitlist ? "You're on" : "That's"}<br /><em>{onJoinWaitlist ? "the list." : "the idea."}</em></h2>
-                <p>{onJoinWaitlist ? "Thanks for being here early." : "A little preview of what's next."}</p>
-                <p className="demo-notice-detail">{onJoinWaitlist ? "Your email is saved. We'll let you know when afterspace is ready for your group." : "The waitlist is still a mock-up. Your email hasn't been saved."}</p>
-                <button className="demo-waitlist-submit" onClick={() => dialog.current?.close()} data-testid="demo-waitlist-done">Back to exploring <span>↗</span></button>
+                <h2>{onJoinWaitlist ? "you're on" : "that's"}<br /><em>{onJoinWaitlist ? "the list." : "the idea."}</em></h2>
+                <p>{onJoinWaitlist ? "thanks for being here early." : "a little preview of what's next."}</p>
+                <p className="demo-notice-detail">{onJoinWaitlist ? "your email is saved. we'll tell you when afterspace is ready for your group." : "the waitlist is still a mock-up. your email hasn't been saved."}</p>
+                <button className="demo-waitlist-submit" onClick={() => dialog.current?.close()} data-testid="demo-waitlist-done">back to exploring <span>→</span></button>
               </div>
             ) : (
               <div className="demo-waitlist-body" key="waitlist">
-                <h2>Your people.<br /><em>Your space.</em></h2>
-                <p>We're making room for your group. Join the waitlist to hear when it's ready.</p>
+                <h2>your people.<br /><em>your space.</em></h2>
+                <p>we're making room for your group. join the waitlist to hear when it's ready.</p>
                 <form onSubmit={joinWaitlist}>
-                  <label htmlFor="demo-waitlist-email">Your email</label>
+                  <label htmlFor="demo-waitlist-email">your email</label>
                   <input id="demo-waitlist-email" type="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} autoComplete="email" required disabled={saving} data-testid="demo-waitlist-email" />
                   {error && <p className="demo-waitlist-error" data-testid="demo-waitlist-error">{error}</p>}
-                  <button className="demo-waitlist-submit" type="submit" disabled={saving} data-testid="demo-waitlist-submit">{saving ? "Saving your spot…" : "Keep me in the loop"} <span>{saving ? "…" : "↗"}</span></button>
+                  <button className="demo-waitlist-submit" type="submit" disabled={saving} data-testid="demo-waitlist-submit">{saving ? "saving your spot…" : "keep me in the loop"} <span>{saving ? "…" : "→"}</span></button>
                 </form>
-                <small className="demo-waitlist-preview">{onJoinWaitlist ? "Just your email, so we can let you know when it's ready." : "Just a preview. Emails aren't collected yet."}</small>
+                <small className="demo-waitlist-preview">{onJoinWaitlist ? "just your email, so we can tell you when it's ready." : "just a preview. emails aren't collected yet."}</small>
               </div>
             )}
-            <div className="demo-waitlist-footnote"><span>Made for the group chat.</span><span>And everything after.</span></div>
+            <div className="demo-waitlist-footnote"><span>made for the group chat.</span><span>and everything after.</span></div>
           </div>
         </div>
       </dialog>

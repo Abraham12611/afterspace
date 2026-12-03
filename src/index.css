@@ -26892,16 +26892,17 @@ body:has(.demo-banner) .settings-sheet {
 .demo-waitlist::backdrop { background: color-mix(in srgb, var(--color-sticker) 76%, transparent); }
 .demo-waitlist[open] { animation: demo-waitlist-in var(--dur-stage) var(--ease-glide) both; }
 .demo-waitlist-layout { display: grid; grid-template-columns: 340px 1fr; min-height: 590px; }
-.demo-poster { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 30px; background: var(--color-crew); color: var(--color-card); }
+.demo-poster { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 30px; background: radial-gradient(120% 70% at 30% 78%, color-mix(in srgb, var(--color-pumpkin) 38%, transparent), transparent 70%), radial-gradient(90% 50% at 85% 8%, color-mix(in srgb, var(--color-crew) 30%, transparent), transparent 70%), var(--color-paper); color: var(--color-card); }
 .demo-poster-brand { display: flex; align-items: center; gap: 9px; font: 800 23px/1 var(--font-display); letter-spacing: -.03em; }
+.demo-poster-brand img { max-width: 100%; height: auto; }
 .demo-poster-brand img { width: 27px; height: 27px; }
 .demo-poster-collage { position: relative; height: 314px; margin-top: 38px; }
-.demo-poster-paper { position: absolute; inset: 18px 3px 60px 8px; background: var(--color-couple); rotate: 7deg; }
+.demo-poster-paper { position: absolute; inset: 18px 3px 60px 8px; background: color-mix(in srgb, var(--color-candle) 24%, var(--color-paper-deep)); border-radius: 6px; rotate: 7deg; }
 .demo-poster-photo { position: absolute; top: 5px; left: -2px; width: 272px; margin: 0; padding: 10px 10px 0; rotate: -6deg; background: var(--color-card); color: var(--color-ink); }
 .demo-poster-photo::before { content: ''; position: absolute; top: -12px; left: 94px; width: 76px; height: 27px; background: color-mix(in srgb, var(--color-mat) 88%, transparent); rotate: 4deg; }
-.demo-poster-photo > img { display: block; width: 100%; height: 208px; object-fit: cover; }
+.demo-poster-photo > img { display: block; width: 100%; height: 208px; object-fit: contain; background: color-mix(in srgb, var(--color-paper) 92%, var(--color-card)); }
 .demo-poster-photo figcaption { display: flex; align-items: center; justify-content: space-between; padding: 11px 6px 13px; font: 700 14px/1.1 var(--font-display); }
-.demo-poster-photo figcaption span { color: var(--color-couple); font-size: 23px; }
+.demo-poster-photo figcaption span { color: var(--color-pumpkin); font-size: 23px; }
 .demo-poster-sticker { position: absolute; width: 116px; height: 116px; object-fit: contain; right: -17px; bottom: 4px; rotate: 10deg; }
 .demo-poster-caption { display: flex; flex-direction: column; gap: 14px; margin-top: auto; }
 .demo-poster-caption strong { font: 800 40px/1 var(--font-display); letter-spacing: -.03em; }
@@ -26909,13 +26910,14 @@ body:has(.demo-banner) .settings-sheet {
 .demo-waitlist-content { display: flex; flex-direction: column; min-width: 0; padding: 28px 40px 22px; }
 .demo-waitlist-topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .demo-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--color-muted); }
-.demo-eyebrow i { width: 7px; height: 7px; background: var(--color-crew); border-radius: 50%; }
+.demo-eyebrow i { width: 7px; height: 7px; background: var(--color-pumpkin); border-radius: 50%; }
 .demo-waitlist-close { display: grid; place-items: center; border: 0; border-radius: 50%; width: 32px; height: 32px; padding: 0; background: var(--color-sticker); color: var(--color-card); font-size: 23px; line-height: 1; cursor: pointer; }
 .demo-waitlist-back { border: 0; padding: 6px 0; background: transparent; color: var(--color-muted); font-size: 12px; font-weight: 500; cursor: pointer; }
 .demo-waitlist-back:hover { color: var(--color-ink); }
 .demo-waitlist-body { padding-top: 35px; padding-bottom: 30px; }
-.demo-waitlist h2 { margin: 0; font-size: 56px; line-height: .99; letter-spacing: -.035em; text-wrap: nowrap; }
-.demo-waitlist h2 em { font-style: normal; color: var(--color-crew); }
+.demo-waitlist h2 { margin: 0; font-size: 50px; line-height: 1.02; letter-spacing: -.035em; }
+.demo-waitlist h2 { font-family: var(--font-display); font-weight: 800; text-transform: lowercase; }
+.demo-waitlist h2 em { font-style: normal; color: color-mix(in srgb, var(--color-pumpkin) 78%, var(--color-ink)); }
 .demo-waitlist p { margin: 24px 0 0; max-width: 35ch; font-size: 16px; line-height: 1.55; }
 .demo-waitlist p.demo-notice-detail { margin-top: 10px; color: var(--color-muted); font-size: 15px; }
 .demo-waitlist-submit {
@@ -26947,7 +26949,10 @@ body:has(.demo-banner) .settings-sheet {
 .demo-waitlist form { display: flex; flex-direction: column; gap: 9px; margin-top: 24px; }
 .demo-waitlist label { font-size: 12px; font-weight: 600; }
 .demo-waitlist input { width: 100%; border: 1px solid color-mix(in srgb, var(--color-muted) 35%, transparent); border-radius: 12px; padding: 13px 15px; font: 16px/1.5 var(--font-sans); background: transparent; color: var(--color-ink); }
-.demo-waitlist input:focus { outline: 2px solid var(--color-crew); outline-offset: 2px; }
+.demo-waitlist input:focus-visible { outline: 2px solid var(--color-crew); outline-offset: 2px; }
+.demo-waitlist button:focus-visible, .demo-banner button:focus-visible { outline: 2px solid var(--color-candle); outline-offset: 3px; }
+.demo-waitlist-content button:focus-visible { outline-color: var(--color-crew); }
+body.welcome-open .orb-hint { display: none; }
 .demo-waitlist input::placeholder { color: var(--color-muted); }
 .demo-waitlist form .demo-waitlist-submit { margin-top: 5px; }
 .demo-waitlist-submit:disabled { cursor: wait; opacity: .65; transform: none; }
@@ -27015,6 +27020,10 @@ body:has(.demo-banner) .settings-sheet {
   .demo-poster-brand { font-size: 19px; gap: 6px; }
   .demo-poster-caption strong { font-size: 20px; }
 }
+@media (min-width: 701px) and (max-width: 900px) {
+  .demo-waitlist h2 { font-size: 38px; }
+}
+.demo-waitlist h2 { text-wrap: balance; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   .demo-waitlist[open], .demo-waitlist[open] .demo-poster-photo, .demo-waitlist[open] .demo-poster-sticker { animation: none; }
   .demo-banner-cta, .demo-banner-label, .demo-waitlist-submit, .demo-waitlist-close, .demo-waitlist-submit > span { transition: none; }
@@ -27575,3 +27584,7 @@ body:has(.demo-banner) .settings-sheet {
     .action-dock { bottom: calc(94px + env(safe-area-inset-bottom)); }
   }
 }
+
+.space-home-link { text-decoration: none; }
+.space-home-link:focus-visible { outline: 2px solid var(--color-candle); outline-offset: 2px; }
+
