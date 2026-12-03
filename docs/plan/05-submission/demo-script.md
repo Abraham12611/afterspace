@@ -1,17 +1,36 @@
-# Demo video (target 2:45)
+# Demo video (target 2:50, hard cap 3:00)
 
-Record on a laptop + a real phone side by side. Royalty-free music only, low under the voice.
+Shape borrowed from the OurSpaces launch video (two friends, a hook, one real scenario, then the nerd part), with
+our own lines and our own features. Record on a laptop and a real phone side by side. Music: our own chiptune
+(`public/music/`), low under the voice. Speakers: **A** (Abraham) and **B** (a friend; if solo, A reads both).
 
-| Time | Shot | Voice-over (draft) |
+Before recording: run the demo reset (`docs/plan/03-architecture/env-and-deploy.md`), open every URL with `?take=1`
+(no demo strip, no hints), and log in on the phone once so the join gate is done.
+
+| Time | Shot | Voice |
 |---|---|---|
-| 0:00-0:12 | Fog, the `afterspace` wordmark; quick cut of an old-style profile page aesthetic (our own art, no real MySpace screenshots) | "we used to spend whole nights on our profile pages. now our friends live in a wall of group chats." |
-| 0:12-0:25 | The coven's page: header with Top 8, pet floating, buddy list | "afterspace is one live page for your group. the old web, back from the dead." |
-| 0:25-0:45 | Phone joins via link, door creak, cursor appears on laptop; vote syncs both ways | "no signup. everything's live." |
-| 0:45-1:05 | Crystal ball: "poll for friday game night" lands on both screens | "ask for what you need. the card shows up for everyone." |
-| 1:05-1:25 | Phone holds the dinner poll; laptop asks to add ramen; ghost "waiting on wren"; lands on release; undo | "and the ai never touches a card someone's holding. it waits its turn." |
-| 1:25-1:50 | Pet: hungry, two votes later it perks up; cut to the crypt's graveyard and the revive | "your pet lives off what the group actually does. ignore each other and it dies." |
-| 1:50-2:10 | Spirit board: two hands, the planchette drifts, locks on "tahoe" | "decide things together. nobody can rig it alone." |
-| 2:10-2:25 | Receipt photo → "$21 each"; sealed letter unlocks and opens | "snap a receipt, it splits. send a letter that opens tomorrow." |
-| 2:25-2:45 | Quick montage of `.kiro/` specs, hooks firing, PBT run; end card with URL | "built with kiro: specs for every phase, hooks that kept the build honest, property tests on the rules that matter. afterspace. go haunt your friends." |
+| 0:00-0:08 | Our own old-profile-page art, glitter cursor, a "top 8" row. Hard cut to a phone buried in group-chat notifications. | **A:** remember the old profile page? we spent whole nights making ours perfect. **B:** now it's ads, strangers, and forty unread group chats. |
+| 0:08-0:14 | The two of us on camera, then the wordmark rising out of fog. | **A:** i'm abraham. **B:** and i'm [name]. **A:** so we dug it back up. this is afterspace. |
+| 0:14-0:24 | The coven's page: header with the Top 8, visitor counter, the pet, buddy list with away messages. | **B:** one live page for your group. your top 8, a buddy list, a little ghost that lives on your page. **A:** and over twenty cards to fill it with. |
+| 0:24-0:36 | Laptop: tap the crystal ball, say "poll for friday movie night". The card lands on the laptop and the phone at the same moment. | **A:** you just say what you want. the card shows up for everyone, instantly. **B:** nothing here refreshes. ever. |
+| 0:36-0:46 | Phone joins via the invite link: door creak, "priya is here" in the buddy list, her cursor drifts across the laptop. | **B:** no signup. a name and a look, and you're in. you can see who's here and where they're pointing. |
+| 0:46-1:00 | Switch the tab to **across the water**: two clocks (lagos, lisbon), the countdown to the visit. B colors the moon on the phone, A sees each stroke land on the laptop. | **A:** nia's in lagos, jonah's in lisbon. they color the same page from two windows. **B:** and every space looks like its people. this one's ours. |
+| 1:00-1:10 | A sealed letter in that space. Show the "opens in 21 days" envelope, then (prepared earlier) a letter sent "in 1 minute" that unseals and opens on the phone. | **A:** you can write a letter that opens later. i sent one this morning. it just arrived. |
+| 1:10-1:18 | Phone: the "while you were away" sheet slides up on return. | **B:** gone for a week? it tells you what you missed, in two lines. |
+| 1:18-1:42 | **flat 4b**. B holds up a real paper receipt, taps "scan a receipt", snaps it. The split card fills; both screens show who owes what. | **B:** okay, real one. i paid for the groceries, dropped the receipt in the chat, and nobody paid me back. **A:** so snap it here. **B:** it read the total, split it four ways, and now everyone sees it. no more "i'll get you later". |
+| 1:42-1:56 | Same space: the spirit board, "who's buying the toilet paper?". Two hands on the planchette (laptop + phone), it drifts and locks on a name. | **A:** and for the fights, there's the spirit board. it only moves when two people hold it, so nobody can rig it alone. **B:** it's always sol. |
+| 1:56-2:10 | **the night shift**: the reading club. The discussion question card, the pinned "one takeaway" quote, the next-read poll. Then cut to **the crypt**: the dead pet, the graveyard stone and its epitaph, then a revive. | **A:** my engineer friends use theirs to argue about what they read. one question a day, and the takeaway gets pinned. **B:** and this is what happens when a group stops showing up. the pet waits, and then it doesn't. |
+| 2:10-2:26 | Nerd part. Laptop and phone side by side, a vote syncs; overlay "convex: reactive queries" and "openrouter: one module". Then the Right of Way beat: phone holds the dinner card, the crystal ball's change waits with "waiting on wren", lands on release. | **A:** here's the nerd part. it all runs on convex, that's why a phone and a laptop agree the same second. **B:** the ai goes through openrouter, and it never edits a card someone's holding. it waits its turn. |
+| 2:26-2:44 | Kiro montage: `.kiro/specs`, the steering files, a hook firing on save, the property test failing on `1990-02-29` and then passing, fal art sheets. One frame of the README "Built on" line. | **A:** we built it on top of ourspaces, an open-source app, then cut out about sixty-four thousand lines and stitched the old web in. that's the frankenstein part. **B:** kiro did it with us: a spec for every phase, hooks that kept the build honest, and property tests that caught a birthday on february 29th, 1990. |
+| 2:44-2:52 | The two of us again, end card with the URL. | **A:** we made it for our friends first. **B:** it's live and there's no signup, so go haunt your friends. **both:** afterspace.  |
 
-Keep one shot of the README "Built on" line or say it in the write-up; don't spend video time on it.
+## Notes
+- Every number said aloud must be true on recording day: "over twenty cards" (22 the crystal ball can make,
+  `src/lib/deck/catalog.ts`), "about sixty-four thousand lines" (`git diff --shortstat upstream-import..main`,
+  64,165 deletions on Dec 3). Re-check both the morning you record.
+- Never say a trademark on screen or in voice: spirit board, pet, buddy list, y2k player. "MySpace" is fine in the
+  write-up, not in the video.
+- No real people's faces or names other than ours. The casts (wren, theo, ade, sol, nia, jonah, ivy...) are made up.
+- The receipt shot needs a real model call: confirm `OPENROUTER_API_KEY` on prod and spend under the ceiling. If it
+  fails on the day, use the "try the sample receipt" button; the canned path still splits.
+- If over time, cut the night shift line first, then the "while you were away" beat.

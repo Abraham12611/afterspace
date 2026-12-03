@@ -26992,9 +26992,10 @@ body.welcome-open .orb-hint { display: none; }
   .demo-poster-photo figcaption span { font-size: 12px; }
   .demo-poster-paper { inset: 5px 0 20px; rotate: -5deg; }
   .demo-poster-sticker { width: 65px; height: 65px; right: -13px; bottom: 30px; }
-  .demo-poster-caption { margin-top: 17px; }
-  .demo-poster-caption strong { font-size: 24px; }
-  .demo-poster-caption > span { display: none; }
+  .demo-poster-caption { margin-top: 14px; max-width: calc(100% - 150px); }
+  /* the polaroid sits on the right of the band: the big line would run under it, so the short line stands in */
+  .demo-poster-caption strong { display: none; }
+  .demo-poster-caption > span { display: block; font-size: 13px; }
   .demo-waitlist-content { padding: 18px 26px 20px; }
   .demo-waitlist-body { padding-top: 20px; padding-bottom: 24px; }
   .demo-waitlist h2 { font-size: 42px; }
@@ -27018,7 +27019,6 @@ body.welcome-open .orb-hint { display: none; }
   .demo-poster-collage { right: 16px; width: 110px; }
   .demo-poster-photo { width: 110px; }
   .demo-poster-brand { font-size: 19px; gap: 6px; }
-  .demo-poster-caption strong { font-size: 20px; }
 }
 @media (min-width: 701px) and (max-width: 900px) {
   .demo-waitlist h2 { font-size: 38px; }
