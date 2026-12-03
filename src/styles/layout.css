@@ -740,3 +740,188 @@ main .action-dock {
 .space-live-strip {
   left: 20px;
 }
+
+/* ── header fold (scroll it away, chevron brings it back) ─────────────────── */
+
+.profile-collapse {
+  position: absolute;
+  z-index: 2;
+  bottom: -15px;
+  left: 50%;
+  display: grid;
+  width: 52px;
+  height: 16px;
+  place-items: center;
+  border: 1px solid rgb(243 234 217 / 0.16);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--color-paper-deep);
+  color: var(--color-card);
+  cursor: pointer;
+  translate: -50% 0;
+  box-shadow: 0 8px 14px -10px rgb(0 0 0 / 0.9);
+}
+
+/* a bigger hit area than the visible tab */
+.profile-collapse::after {
+  position: absolute;
+  inset: -10px -8px -12px;
+  content: "";
+}
+
+.profile-collapse svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.profile-collapse:hover {
+  color: var(--color-slime);
+}
+
+.profile-header.is-collapsed {
+  grid-template-areas: "mark id side";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-block: 6px;
+}
+
+.profile-header.is-collapsed :is(.profile-extras, .space-title-handles, .profile-mood, .space-meta, .profile-more) {
+  display: none !important;
+}
+
+.profile-header.is-collapsed .profile-pet {
+  width: 30px;
+  height: 30px;
+}
+
+.profile-header.is-collapsed .space-title-block h1 {
+  font-size: 1.05rem;
+}
+
+.profile-header.is-collapsed .space-presence-label .presence-words {
+  display: none;
+}
+
+.paper-bg:has(.profile-header.is-collapsed) .space-tabs {
+  display: none;
+}
+
+/* the tab sits over the tab strip; keep the strip's first chips clear of it on phones */
+@media (max-width: 640px) {
+  .profile-header.is-collapsed {
+    padding: 6px 12px;
+  }
+}
+
+/* ── mid-size desktops: one row, the space name keeps its room ────────────── */
+
+.profile-header .space-knows-chip,
+.profile-header .space-edit-button {
+  white-space: nowrap;
+}
+
+@media (min-width: 961px) and (max-width: 1440px) {
+  .profile-header.space-header {
+    grid-template-columns: auto minmax(200px, 1fr) auto auto;
+    gap: 8px 16px;
+    padding: 10px 18px;
+  }
+
+  .profile-header .profile-label,
+  .profile-header .space-presence-label .presence-words {
+    display: none;
+  }
+
+  .profile-header :is(.profile-guestbook, .profile-song) {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .profile-header .profile-pet {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ── the dock steps aside while a sheet or panel is open ───────────────────── */
+
+main .action-dock {
+  transition: opacity var(--dur-quick) ease-out, visibility var(--dur-quick) step-end;
+}
+
+body:has(
+    .after-sheet,
+    .seance,
+    [aria-modal="true"],
+    .global-chat-panel,
+    .widget-thread-dock,
+    .widget-editor-panel
+  )
+  main
+  .action-dock {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--dur-quick) ease-out, visibility var(--dur-quick) step-start;
+}
+
+/* ── phones: the dock fits the screen, the buddy list sits above it ────────── */
+
+@media (max-width: 640px) {
+  main .action-dock {
+    max-width: calc(100vw - 16px);
+    gap: 0;
+    padding: 4px 6px 4px 4px;
+  }
+
+  .action-dock .dock-voice-orb {
+    width: 52px;
+  }
+
+  .action-dock .dock-voice-orb::before {
+    width: 60px;
+    height: 60px;
+    margin: -34px 0 0 -30px;
+  }
+
+  .action-dock .dock-voice-ask {
+    padding-inline: 6px 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* the minimised buddy pill rides above the dock instead of under it */
+  .buddy-list.is-minimized {
+    bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* an open buddy sheet takes the bottom of the screen: the dock steps aside */
+  body:has(.buddy-list:not(.is-minimized)) main .action-dock {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .action-dock .dock-voice-ask {
+    font-size: 0;
+  }
+
+  .action-dock .dock-voice-ask::after {
+    font-size: 13px;
+    content: "ask";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main .action-dock {
+    transition: none;
+  }
+}

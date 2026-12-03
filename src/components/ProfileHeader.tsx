@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { useProfileSong } from "../live/profileSong";
+import { useHeaderCollapse } from "../live/useHeaderCollapse";
 import { FamiliarPet } from "./FamiliarPet";
 import { MemberFace } from "./MemberFace";
 import "../styles/y2k-player.css";
@@ -57,6 +58,7 @@ export function ProfileHeader({
   side?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useHeaderCollapse();
   const [picked, setPicked] = useState<string | null>(null);
   const top8Ref = useRef<HTMLElement>(null);
   const faces = top8.slice(0, TOP_SLOTS);
@@ -79,7 +81,22 @@ export function ProfileHeader({
   const digits = counterDigits(visitors);
 
   return (
-    <div ref={headerRef} className={`space-header profile-header ${entering ? "is-entering" : ""} ${open ? "is-open" : ""}`}>
+    <div
+      ref={headerRef}
+      className={`space-header profile-header ${entering ? "is-entering" : ""} ${open ? "is-open" : ""} ${collapsed ? "is-collapsed" : ""}`}
+    >
+      <button
+        type="button"
+        className="profile-collapse"
+        onClick={() => setCollapsed(!collapsed)}
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? "show the space header" : "hide the space header"}
+        title={collapsed ? "show the header" : "hide the header"}
+      >
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d={collapsed ? "M2.5 4.5 6 8l3.5-3.5" : "M2.5 7.5 6 4l3.5 3.5"} />
+        </svg>
+      </button>
       <a className="profile-wordmark" href="#/about" aria-label="about afterspace">
         <img src="/brand/wordmark-96.png" alt="afterspace" width={113} height={24} />
       </a>

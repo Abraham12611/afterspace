@@ -669,7 +669,11 @@ export function SpaceHeader({
   useEffect(() => {
     const el = headerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const set = () => el.parentElement?.style.setProperty("--space-header-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    const set = () => {
+      // a folded header keeps the board where it is: the measured height is the open header's
+      if (el.classList.contains("is-collapsed")) return;
+      el.parentElement?.style.setProperty("--space-header-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    };
     const ro = new ResizeObserver(set);
     ro.observe(el);
     set();
