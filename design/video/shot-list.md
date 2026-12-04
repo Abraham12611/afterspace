@@ -18,3 +18,4 @@ The PNGs are local only (about 3.5 MB each, not committed).
 | `v11-kiro-steering.png` | Kiro: steering | one compass guiding every card to the same look |
 | `v12-kiro-hooks.png` | Kiro: hooks | a save caught by a hook, candles turning into check marks |
 | `v13-kiro-property-tests.png` | Kiro: property tests | random dates pouring out, february 29th, 1990 caught |
+| `v08-all-cards.png` | 0:14-0:24, "and over twenty cards to fill it with" | all 22 cards on one page with labels, the crystal ball and the ghost |
