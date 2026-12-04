@@ -9,8 +9,8 @@ Before recording: run the demo reset (`docs/plan/03-architecture/env-and-deploy.
 
 | Time | Shot | Voice |
 |---|---|---|
-| 0:00-0:08 | Our own old-profile-page art, glitter cursor, a "top 8" row. Hard cut to a phone buried in group-chat notifications. | **A:** remember the old profile page? we spent whole nights making ours perfect. **B:** now it's ads, strangers, and forty unread group chats. |
-| 0:08-0:14 | The two of us on camera, then the wordmark rising out of fog. | **A:** i'm abraham. **B:** and i'm [name]. **A:** so we dug it back up. this is afterspace. |
+| 0:00-0:08 | Our own myspace-era art (glitter cursor, a "top 8" row, a profile song), drawn by us. No real MySpace screenshots or logo. Hard cut to a phone buried in group-chat notifications. | **A:** remember myspace? we spent whole nights making our pages perfect. **B:** and your top 8? now they're forty unread group chats. |
+| 0:08-0:14 | The two of us on camera, then the wordmark rising out of fog. | **A:** i'm abraham. **B:** and i'm [name]. **A:** myspace died. your friends' space shouldn't have. so we dug it back up. this is afterspace. |
 | 0:14-0:24 | The coven's page: header with the Top 8, visitor counter, the pet, buddy list with away messages. | **B:** one live page for your group. your top 8, a buddy list, a little ghost that lives on your page. **A:** and over twenty cards to fill it with. |
 | 0:24-0:36 | Laptop: tap the crystal ball, say "poll for friday movie night". The card lands on the laptop and the phone at the same moment. | **A:** you just say what you want. the card shows up for everyone, instantly. **B:** nothing here refreshes. ever. |
 | 0:36-0:46 | Phone joins via the invite link: door creak, "priya is here" in the buddy list, her cursor drifts across the laptop. | **B:** no signup. a name and a look, and you're in. you can see who's here and where they're pointing. |
@@ -28,8 +28,8 @@ Before recording: run the demo reset (`docs/plan/03-architecture/env-and-deploy.
 - Every number said aloud must be true on recording day: "over twenty cards" (22 the crystal ball can make,
   `src/lib/deck/catalog.ts`), "about sixty-four thousand lines" (`git diff --shortstat upstream-import..main`,
   64,165 deletions on Dec 3). Re-check both the morning you record.
-- Never say a trademark on screen or in voice: spirit board, pet, buddy list, y2k player. "MySpace" is fine in the
-  write-up, not in the video.
+- Saying "myspace" out loud is fine: it names what we're reviving. Don't show its logo or real screenshots, and don't imply
+  it's affiliated. Feature names stay ours: spirit board, pet, buddy list, y2k player (not ouija, tamagotchi, aim, winamp).
 - No real people's faces or names other than ours. The casts (wren, theo, ade, sol, nia, jonah, ivy...) are made up.
 - The receipt shot needs a real model call: confirm `OPENROUTER_API_KEY` on prod and spend under the ceiling. If it
   fails on the day, use the "try the sample receipt" button; the canned path still splits.
