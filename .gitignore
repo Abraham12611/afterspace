@@ -102,3 +102,4 @@ design/contact-sheet*.png
 !.env.local.example
 design/qa/
 backups/
+design/video/*.png

@@ -15,3 +15,5 @@ generated for Afterspace on Nov 26, 2026 with fal.ai, then cut by `scripts/slice
 | `cards-concept.png` | `google/nano-banana-2.1` | Reference only (card silhouette direction), not shipped |
 
 Re-cut after changing a source: `node scripts/slice-art.mjs`.
+
+| `design/video/v*.png` (12 video explainers) | `openai/gpt-image-2.6/sunburst/text-to-image` | Demo video cutaways only, not shipped in the app |
